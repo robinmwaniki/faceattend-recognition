@@ -17,7 +17,11 @@ logger = logging.getLogger("faceattend.recognition")
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    logger.info("service_starting service=%s environment=%s", settings.service_name, settings.environment)
+    logger.info(
+        "service_starting service=%s environment=%s",
+        settings.service_name,
+        settings.environment,
+    )
     yield
     logger.info("service_stopping service=%s", settings.service_name)
 
