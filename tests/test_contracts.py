@@ -17,9 +17,21 @@ def test_image_metadata_contract_accepts_bounded_supported_metadata() -> None:
 @pytest.mark.parametrize(
     "payload",
     [
-        {"content_type": "image/gif", "content_length": 1024, "capture_id": "capture-0001"},
-        {"content_type": "image/jpeg", "content_length": 0, "capture_id": "capture-0001"},
-        {"content_type": "image/jpeg", "content_length": 5_000_001, "capture_id": "capture-0001"},
+        {
+            "content_type": "image/gif",
+            "content_length": 1024,
+            "capture_id": "capture-0001",
+        },
+        {
+            "content_type": "image/jpeg",
+            "content_length": 0,
+            "capture_id": "capture-0001",
+        },
+        {
+            "content_type": "image/jpeg",
+            "content_length": 5_000_001,
+            "capture_id": "capture-0001",
+        },
         {
             "content_type": "image/jpeg",
             "content_length": 1024,
