@@ -1,0 +1,55 @@
+name: Recognition CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: recognition-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Python 3.12 / Ruff / pytest / dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PYTHONPATH: .
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: pyproject.toml
+
+      - name: Install project and development dependencies
+        run: uv sync --dev --no-install-project
+
+      - name: Scan resolved dependency tree with OSV
+        run: docker run --rm -v "${{ github.workspace }}:/src" -w /src ghcr.io/google/osv-scanner:v2.7.1 scan source --recursive .
+
+      - name: Check lint
+        run: uv run --no-sync ruff check .
+
+      - name: Check formatting
+        run: uv run --no-sync ruff format --check .
+
+      - name: Run tests
+        run: uv run --no-sync pytest
+
+      - name: Audit installed dependencies
+        run: uv run --with pip-audit pip-audit --local
