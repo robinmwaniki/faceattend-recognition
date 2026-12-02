@@ -9,7 +9,6 @@ on:
 
 permissions:
   contents: read
-  pull-requests: read
 
 concurrency:
   group: recognition-ci-${{ github.workflow }}-${{ github.ref }}
@@ -20,6 +19,8 @@ jobs:
     name: Python 3.12 / Ruff / pytest / dependency audit
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      PYTHONPATH: .
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -50,15 +51,14 @@ jobs:
       - name: Audit installed dependencies
         run: uv run --with pip-audit pip-audit --local
 
-  dependency-review:
-    name: Dependency review
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check out source
-        uses: actions/checkout@v4
-
-      - name: Review dependency changes for known vulnerabilities
-        uses: actions/dependency-review-action@v4
-        with:
-          fail-on-severity: high
+  dependency-scan:
+    name: OSV dependency vulnerability scan
+    permissions:
+      contents: read
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@v2.7.1
+    with:
+      scan-args: |-
+        --recursive
+        ./
+      upload-sarif: false
+      fail-on-vuln: true
