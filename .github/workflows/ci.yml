@@ -39,6 +39,9 @@ jobs:
       - name: Install project and development dependencies
         run: uv sync --dev --no-install-project
 
+      - name: Scan resolved dependency tree with OSV
+        run: docker run --rm -v "${{ github.workspace }}:/src" -w /src ghcr.io/google/osv-scanner:v2.7.1 scan source --recursive .
+
       - name: Check lint
         run: uv run --no-sync ruff check .
 
@@ -50,14 +53,3 @@ jobs:
 
       - name: Audit installed dependencies
         run: uv run --with pip-audit pip-audit --local
-
-  dependency-scan:
-    name: OSV dependency vulnerability scan
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - name: Check out source
-        uses: actions/checkout@v4
-
-      - name: Scan Python dependencies for known vulnerabilities
-        run: docker run --rm -v "${{ github.workspace }}:/src" -w /src ghcr.io/google/osv-scanner:v2.7.1 scan source --recursive .
