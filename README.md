@@ -1,33 +1,43 @@
 # FaceAttend Recognition Service
 
-A separate Python service responsible for face capture processing, face detection, biometric template generation, face matching and presentation-attack/liveness checks for FaceAttend.
+Python service foundation for the FaceAttend kiosk attendance platform.
 
-## Planned stack
+## Stack
+- Python 3.12
+- FastAPI and Pydantic Settings
+- pytest and Ruff
 
-- Python
-- OpenCV
-- A model/runtime selected only after accuracy, security, hardware and commercial licensing review
-- HTTP service contract to be agreed with the backend
+## Current foundation
+- Liveness and readiness endpoints.
+- Correlation ID response header.
+- Typed, bounded metadata contracts and protocol interfaces for future recognition components.
+- Explicit disabled state until a model is reviewed and approved.
+- No image upload, face matching, liveness decision, biometric persistence or attendance write endpoint.
 
-## Security and privacy principles
+## Local development
+Install Python 3.12 and [uv](https://docs.astral.sh/uv/), then run:
 
-- Facial recognition identifies a person; kiosk device authentication separately establishes that an attendance request came from an authorized kiosk.
-- Liveness detection must be evaluated against photo, screen replay and video presentation attacks.
-- Recognition thresholds must be validated using representative testing and measured false-acceptance and false-rejection rates.
-- Raw camera footage must not be retained by default.
-- Biometric templates require encryption, strict access control, retention limits and verified deletion.
-- Do not use real employee biometric data in development or tests without an approved lawful basis and safeguards.
+```bash
+uv sync --group dev
+uv run uvicorn app.main:app --reload
+```
 
-## Model selection gate
+Health endpoints:
+- `GET http://localhost:8000/health/live`
+- `GET http://localhost:8000/health/ready`
 
-No recognition model is selected yet. Before adoption, review commercial-use licensing, model provenance, supported hardware, accuracy, bias/performance across relevant populations, liveness capabilities and operational cost.
+## Quality checks
+```bash
+uv run pytest
+uv run ruff check .
+uv run ruff format --check .
+```
 
-## Repository status
+## Model approval gate
+No pretrained model or weights are bundled or selected. Read [Model Evaluation](docs/MODEL_EVALUATION.md) before proposing a model. Commercial licensing, provenance, accuracy, demographic performance, spoof resistance, hardware performance and privacy controls must be evidenced and reviewed first.
 
-Foundation work has not started. The service boundary, data format, threat model, privacy controls and model licensing must be reviewed before implementation.
+## Security boundary
+The backend authenticates registered kiosks and remains the authority for employee identity, authorization, timestamps and attendance records. This service must never write attendance data. Raw frames and embeddings are not logged or persisted by default. No real employee biometric data may be used in tests without prior approval and safeguards.
 
 ## Development
-
-The `develop` branch is the integration branch. `main` is the production/release branch. Feature branches should reference a GitHub issue and target `develop`.
-
-Do not commit secrets, real employee data, biometric samples or production credentials.
+`develop` is the integration branch; `main` is the release branch. Feature branches reference GitHub issues and target `develop`.
