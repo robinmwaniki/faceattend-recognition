@@ -33,6 +33,21 @@ uv run ruff check .
 uv run ruff format --check .
 ```
 
+## Service boundary
+
+```mermaid
+flowchart TD
+    BACKEND[FaceAttend backend] -->|Authenticated bounded request| API[FastAPI service]
+    API --> VALIDATE[Validate request contract]
+    VALIDATE --> STATUS[Current disabled recognition capability]
+    STATUS --> RESPONSE[Typed bounded response]
+    RESPONSE --> BACKEND
+    API --> HEALTH[Health / readiness endpoints]
+    API -. no attendance writes .-> DB[(No attendance database)]
+```
+
+This repository currently provides service health and typed protocol foundations only. It does not accept camera images, run face matching, make liveness decisions, persist biometric data or write attendance records.
+
 ## Model approval gate
 No pretrained model or weights are bundled or selected. Read [Model Evaluation](docs/MODEL_EVALUATION.md) before proposing a model. Commercial licensing, provenance, accuracy, demographic performance, spoof resistance, hardware performance and privacy controls must be evidenced and reviewed first.
 
