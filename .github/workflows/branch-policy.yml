@@ -1,0 +1,27 @@
+name: Feature branch policy
+
+on:
+  pull_request:
+    branches: [develop]
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  source-branch:
+    name: Require feature/* source branch for develop
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate source branch
+        shell: bash
+        run: |
+          case "$GITHUB_HEAD_REF" in
+            feature/*)
+              echo "Source branch '$GITHUB_HEAD_REF' is allowed for develop."
+              ;;
+            *)
+              echo "::error::Pull requests into develop must use a feature/* source branch. Received '$GITHUB_HEAD_REF'."
+              exit 1
+              ;;
+          esac
