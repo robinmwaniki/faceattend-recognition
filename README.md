@@ -55,4 +55,4 @@ No pretrained model or weights are bundled or selected. Read [Model Evaluation](
 The backend authenticates registered kiosks and remains the authority for employee identity, authorization, timestamps and attendance records. This service must never write attendance data. Raw frames and embeddings are not logged or persisted by default. No real employee biometric data may be used in tests without prior approval and safeguards.
 
 ## Development
-`develop` is the integration branch; `main` is the release branch. Feature branches reference GitHub issues and target `develop`.
+`develop` is the integration branch; `main` is the release branch. Feature branches reference GitHub issues and target `develop`. CI runs on every branch push, and a separate required check rejects non-`feature/*` source branches targeting `develop`. See [branch policy](docs/BRANCH_POLICY.md).
