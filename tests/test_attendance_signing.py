@@ -291,6 +291,13 @@ def test_refuses_non_match_unapproved_model_and_challenge_mismatch() -> None:
         sign_recognition_assertion(
             _outcome(challenge), other_challenge, settings=settings, now=NOW
         )
+    with pytest.raises(RecognitionAssertionError):
+        sign_recognition_assertion(
+            _outcome(challenge, expires_at=NOW + timedelta(seconds=21)),
+            challenge,
+            settings=settings,
+            now=NOW,
+        )
 
 
 def test_signing_fails_closed_when_keys_or_model_allowlist_are_missing() -> None:
