@@ -12,16 +12,16 @@ A `MATCH` is only a recognition result. It is **not** attendance authorization a
 
 | Field | Meaning |
 |---|---|
-| `contract_version` | Fixed schema version (`v1`). |
-| `request_id` | Correlation/request UUID for tracing. |
-| `challenge_id` | Backend-issued challenge UUID; binds the result to one authorized request. |
-| `employee_ref` | Opaque employee reference carried by the backend challenge, never a name or email. |
-| `match_outcome` | `MATCH`, `NO_MATCH` or `UNAVAILABLE`. |
-| `quality_outcome` | `PASS`, `FAIL` or `UNAVAILABLE`. |
-| `presentation_attack_outcome` | `PASS`, `FAIL` or `UNAVAILABLE`. |
-| `model_version` | Bounded approved model/weights identifier; absent while unavailable. |
+| `contract_version` | Fixed schema version (`1`), serialized as `contractVersion`. |
+| `request_id` | Correlation/request UUID for tracing (`requestId`). |
+| `challenge_id` | Backend-issued challenge UUID (`challengeId`); binds the result to one authorized request. |
+| `employee_ref` | Opaque employee reference carried by the backend challenge (`employeeReference`), never a name or email. |
+| `match_outcome` | `MATCH`, `NO_MATCH` or `UNAVAILABLE` (`match`). |
+| `quality_outcome` | `PASS`, `FAIL` or `UNAVAILABLE` (`quality`). |
+| `presentation_attack_outcome` | `PASS`, `FAIL` or `UNAVAILABLE` (`liveness`). |
+| `model_version` | Bounded approved model/weights identifier (`modelVersion`); absent while unavailable. |
 
-The schema rejects unknown fields, is immutable after validation, bounds opaque identifiers and model version, and rejects a `MATCH` unless quality and presentation-attack assessments pass and a model version is present.
+The schema rejects unknown fields, is immutable after validation, bounds opaque identifiers and model version, and rejects a `MATCH` unless quality and presentation-attack assessments pass and a model version is present. JSON aliases (`contractVersion`, `requestId`, `challengeId`, `employeeReference`, `match`, `quality`, `liveness`, `modelVersion`) align with the backend assertion contract.
 
 ## Explicit exclusions
 
