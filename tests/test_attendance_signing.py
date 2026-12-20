@@ -217,7 +217,6 @@ def test_rejects_expired_wrong_audience_action_or_key_challenges(token_options) 
         verify_backend_challenge(
             token,
             expected_kiosk_id=challenge.kiosk_id,
-            expected_employee_reference=challenge.employee_reference,
             expected_action="CHECK_IN",
             settings=settings,
             now=NOW,
