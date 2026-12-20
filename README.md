@@ -11,6 +11,7 @@ Python service foundation for the FaceAttend kiosk attendance platform.
 - Liveness and readiness endpoints.
 - Correlation ID response header.
 - Typed, bounded metadata contracts and protocol interfaces for future recognition components.
+- Ed25519 backend challenge verification and bounded recognition assertion signing utilities; not connected to an inference endpoint.
 - Explicit disabled state until a model is reviewed and approved.
 - No image upload, face matching, liveness decision, biometric persistence or attendance write endpoint.
 
@@ -56,3 +57,5 @@ The backend authenticates registered kiosks and remains the authority for employ
 
 ## Development
 `develop` is the integration branch; `main` is the release branch. Feature branches reference GitHub issues and target `develop`. CI runs on every branch push, and a separate required check rejects non-`feature/*` source branches targeting `develop`. See [branch policy](docs/BRANCH_POLICY.md).
+
+See [the attendance outcome contract](docs/ATTENDANCE_OUTCOME_CONTRACT.md) for the signed challenge/assertion profile.
