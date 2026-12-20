@@ -297,4 +297,4 @@ def test_signing_fails_closed_when_keys_or_model_allowlist_are_missing() -> None
     challenge = _verified_challenge()
     outcome = _outcome(challenge)
     with pytest.raises(SigningConfigurationError):
-        sign_recognition_assertion(outcome, challenge, settings=Settings(), now=NOW)
+        sign_recognition_assertion(outcome, challenge, settings=Settings(_env_file=None), now=NOW)
