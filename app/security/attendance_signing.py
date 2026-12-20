@@ -9,11 +9,11 @@ import base64
 import json
 import re
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Literal
 from uuid import UUID
 
-from cryptography.exceptions import InvalidSignature
+from cryptography.exceptions import InvalidSignature, UnsupportedAlgorithm
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import (
     Ed25519PrivateKey,
@@ -43,7 +43,6 @@ _CHALLENGE_CLAIM_FIELDS = {
     "exp",
     "ver",
 }
-_ASSERTION_HEADER_FIELDS = {"alg", "typ", "kid"}
 _ASSERTION_FIELDS = {
     "contractVersion",
     "requestId",
@@ -126,8 +125,8 @@ def verify_backend_challenge(
         employee_reference = UUID(claims["sub"])
         challenge_id = UUID(claims["jti"])
         kiosk_id = UUID(claims["kiosk"])
-        issued_at = datetime.fromtimestamp(claims["iat"], tz=timezone.utc)
-        expires_at = datetime.fromtimestamp(claims["exp"], tz=timezone.utc)
+        issued_at = datetime.fromtimestamp(claims["iat"], tz=UTC)
+        expires_at = datetime.fromtimestamp(claims["exp"], tz=UTC)
         current_time = _utc_now(now)
 
         if (
@@ -156,7 +155,7 @@ def verify_backend_challenge(
         raise
     except ChallengeVerificationError:
         raise
-    except (InvalidSignature, ValueError, TypeError, KeyError, UnicodeError, json.JSONDecodeError):
+    except (InvalidSignature, ValueError, TypeError, KeyError, OverflowError, OSError):
         raise ChallengeVerificationError("Backend challenge verification failed") from None
 
 
@@ -271,7 +270,7 @@ def _load_ed25519_public_key(encoded_key: str) -> Ed25519PublicKey:
     try:
         key_bytes = base64.b64decode(encoded_key, validate=True)
         key = serialization.load_der_public_key(key_bytes)
-    except (ValueError, TypeError):
+    except (ValueError, TypeError, UnsupportedAlgorithm):
         raise SigningConfigurationError("Backend challenge public key is invalid") from None
     if not isinstance(key, Ed25519PublicKey):
         raise SigningConfigurationError("Backend challenge key must be Ed25519")
@@ -282,7 +281,7 @@ def _load_ed25519_private_key(encoded_key: str) -> Ed25519PrivateKey:
     try:
         key_bytes = base64.b64decode(encoded_key, validate=True)
         key = serialization.load_der_private_key(key_bytes, password=None)
-    except (ValueError, TypeError):
+    except (ValueError, TypeError, UnsupportedAlgorithm):
         raise SigningConfigurationError("Recognition assertion private key is invalid") from None
     if not isinstance(key, Ed25519PrivateKey):
         raise SigningConfigurationError("Recognition assertion key must be Ed25519")
@@ -294,14 +293,14 @@ def _is_integer_timestamp(value: object) -> bool:
 
 
 def _utc_now(value: datetime | None) -> datetime:
-    current = value or datetime.now(timezone.utc)
+    current = value or datetime.now(UTC)
     if current.tzinfo is None or current.utcoffset() != timedelta(0):
         raise ValueError("Current time must be timezone-aware UTC")
-    return current.astimezone(timezone.utc)
+    return current.astimezone(UTC)
 
 
 def _format_utc(value: datetime) -> str:
-    return value.astimezone(timezone.utc).isoformat(timespec="microseconds").replace("+00:00", "Z")
+    return value.astimezone(UTC).isoformat(timespec="microseconds").replace("+00:00", "Z")
 
 
 def _compact_json(value: dict[str, object]) -> bytes:
