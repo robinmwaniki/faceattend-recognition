@@ -22,12 +22,7 @@ class RecognitionOutcome(BaseModel):
     contract_version: Literal["1"] = Field(default="1", alias="contractVersion")
     request_id: UUID = Field(alias="requestId")
     challenge_id: UUID = Field(alias="challengeId")
-    employee_reference: str = Field(
-        min_length=8,
-        max_length=128,
-        pattern=r"^[A-Za-z0-9._:-]+$",
-        alias="employeeReference",
-    )
+    employee_reference: UUID = Field(alias="employeeReference")
     match_outcome: MatchOutcome = Field(alias="match")
     quality_outcome: AssessmentOutcome = Field(alias="quality")
     presentation_attack_outcome: AssessmentOutcome = Field(alias="liveness")
