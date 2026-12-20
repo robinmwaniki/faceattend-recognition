@@ -193,6 +193,7 @@ def sign_recognition_assertion(
         or outcome.issued_at > current_time + MAX_FUTURE_SKEW
         or outcome.expires_at <= current_time
         or outcome.expires_at <= outcome.issued_at
+        or outcome.expires_at > challenge.expires_at
         or outcome.expires_at - outcome.issued_at > MAX_ASSERTION_LIFETIME
     ):
         raise RecognitionAssertionError("Recognition outcome is not bound to a live challenge")
@@ -218,7 +219,7 @@ def sign_recognition_assertion(
         raise
     except RecognitionAssertionError:
         raise
-    except (ValueError, TypeError, UnicodeError):
+    except (ValueError, TypeError):
         raise SigningConfigurationError("Recognition assertion signing key is invalid") from None
 
 
