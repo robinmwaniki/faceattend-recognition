@@ -27,3 +27,7 @@ Errors must be bounded and non-sensitive. Logs may include correlation identifie
 ## Implemented cryptographic contract
 
 The security helpers in `app/security/attendance_signing.py` verify the backend challenge and sign the bounded `RecognitionOutcome` only after a verified challenge. They are not wired to an inference or HTTP endpoint. Key IDs are pinned, JWS header/claim sets are exact, duplicate JSON keys and unsupported algorithms are rejected, and all identifiers are backend UUIDs. See [Attendance Outcome Contract](ATTENDANCE_OUTCOME_CONTRACT.md) for the exact JWS profile and deployment variables.
+
+## Correlation identifiers
+
+The service accepts a canonical UUID in the `X-Correlation-ID` request header and returns the same UUID in the response header. Missing or malformed values are replaced with a server-generated UUID. The identifier is stored on the request context and included in unexpected-error log records; it is diagnostic metadata only and is never an authentication credential.
