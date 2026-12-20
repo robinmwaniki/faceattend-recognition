@@ -149,7 +149,6 @@ def test_verifies_backend_signed_challenge_and_binds_request_context() -> None:
     verified = verify_backend_challenge(
         token,
         expected_kiosk_id=challenge.kiosk_id,
-        expected_employee_reference=challenge.employee_reference,
         expected_action="CHECK_IN",
         settings=settings,
         now=NOW,
@@ -177,7 +176,6 @@ def test_rejects_tampered_challenge_signature_and_mismatched_context() -> None:
         verify_backend_challenge(
             tampered,
             expected_kiosk_id=challenge.kiosk_id,
-            expected_employee_reference=challenge.employee_reference,
             expected_action="CHECK_IN",
             settings=settings,
             now=NOW,
@@ -186,7 +184,6 @@ def test_rejects_tampered_challenge_signature_and_mismatched_context() -> None:
         verify_backend_challenge(
             token,
             expected_kiosk_id=uuid4(),
-            expected_employee_reference=challenge.employee_reference,
             expected_action="CHECK_IN",
             settings=settings,
             now=NOW,
