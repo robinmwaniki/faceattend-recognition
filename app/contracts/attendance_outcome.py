@@ -3,7 +3,7 @@
 This is metadata only. It does not authorize or create attendance events.
 """
 
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from typing import Literal
 from uuid import UUID
 
