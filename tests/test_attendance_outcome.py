@@ -24,6 +24,8 @@ def test_recognition_outcome_accepts_only_bounded_safe_metadata() -> None:
     assert outcome.request_id == UUID(BASE["request_id"])
     assert outcome.match_outcome == "MATCH"
     assert outcome.model_version == "approved-model-1"
+    assert outcome.model_dump(by_alias=True)["employeeReference"] == "emp_opaque_001"
+    assert outcome.model_dump(by_alias=True)["contractVersion"] == "1"
 
 
 @pytest.mark.parametrize(
