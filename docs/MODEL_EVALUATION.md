@@ -23,3 +23,50 @@
 ## Approval record
 
 A model cannot be enabled until the exact model/weights, licence evidence, evaluation results, deployment target, risk owner and approval date are recorded and approved. Until then, all recognition capabilities remain disabled.
+
+## Candidate evaluation scorecard
+
+Create one completed copy of this scorecard for each exact model-and-weights combination. Do not compare a model name without pinning the implementation, weights, preprocessing, runtime and licence.
+
+| Evidence area | Required evidence | Result / reference | Reviewer |
+|---|---|---|---|
+| Identity and provenance | Model name/version, publisher, source URL, immutable revision, weights filename and SHA-256, release date | Pending | Pending |
+| Licence | Code licence and weights licence separately; commercial use, hosted use, redistribution, attribution and modification terms | Pending | Pending |
+| Security | Dependency and model-file scan, source integrity, known advisories, deserialization risk and update policy | Pending | Pending |
+| Evaluation data | Dataset owner, approval, lawful basis, notices, consent/other applicable basis, collection protocol, retention and deletion evidence | Pending | Pending |
+| Verification accuracy | FAR, FRR, ROC/DET, confidence intervals, threshold-selection method and per-condition breakdown | Pending | Pending |
+| Population performance | Metrics by approved demographic and capture-condition strata; sample sizes and uncertainty; disparity analysis | Pending | Pending |
+| Presentation attacks | Attack categories, bona fide/attack sample counts, APCER, BPCER and attack-specific results | Pending | Pending |
+| Image quality | Failure-to-acquire rate and rejection reasons under expected lighting, pose, blur and occlusion | Pending | Pending |
+| Runtime performance | Hardware/OS/runtime versions, warm/cold latency percentiles, throughput, peak memory and CPU/GPU use | Pending | Pending |
+| Operational readiness | Version pinning, reproducible build, monitoring, rollback, model update and incident procedures | Pending | Pending |
+| Privacy and governance | Data-flow review, DPIA/privacy approval, access controls, encryption, retention and deletion verification | Pending | Pending |
+
+A blank or unsupported result is **unknown**, not a pass. Record the evidence location and evaluation date; do not replace missing evidence with vendor claims.
+
+## Benchmark protocol
+
+1. Pin the source revision, model weights checksum, preprocessing pipeline, inference runtime, hardware and dependency lockfile.
+2. Separate development, threshold-calibration and final evaluation data. Prevent identities or near-duplicate captures from leaking across splits.
+3. Define the operating threshold using calibration data and a documented business risk decision. Do not tune the threshold on the final evaluation set.
+4. Report confidence intervals and sample counts with FAR/FRR and presentation-attack metrics. Report subgroup results only where sample sizes support meaningful interpretation; otherwise mark them inconclusive.
+5. Measure end-to-end latency from request receipt through bounded result serialization, including image decode and preprocessing. Report p50, p95 and p99 under expected kiosk concurrency.
+6. Repeat the benchmark from a clean environment and preserve scripts, configuration, dependency versions and non-biometric aggregate results. Keep restricted datasets and any biometric material outside Git.
+7. Record limitations, failed tests, unresolved risks and the person accountable for accepting each residual risk.
+
+## Decision record
+
+| Field | Required value |
+|---|---|
+| Candidate and exact version | Pending |
+| Weights checksum | Pending |
+| Licence and legal review reference | Pending |
+| Evaluation report reference | Pending |
+| Privacy/security review reference | Pending |
+| Deployment hardware and runtime | Pending |
+| Residual risks and mitigations | Pending |
+| Decision | **NOT APPROVED — no candidate evidence recorded** |
+| Risk owner and approver | Pending |
+| Decision date | Pending |
+
+Approval requires all mandatory evidence to be reviewed by the designated technical, security and privacy/legal owners. This scorecard is a process artifact; it does not approve a model, enable recognition endpoints or authorize collection of employee biometrics.
