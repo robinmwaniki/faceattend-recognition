@@ -1,6 +1,6 @@
 import logging
 from contextlib import asynccontextmanager
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
@@ -36,7 +36,18 @@ app = FastAPI(
 
 @app.middleware("http")
 async def correlation_id_middleware(request: Request, call_next):
-    correlation_id = str(uuid4())
+    supplied = request.headers.get("X-Correlation-ID")
+    try:
+        parsed = UUID(supplied) if supplied is not None else None
+        correlation_id = (
+            str(parsed)
+            if parsed is not None and str(parsed) == supplied.lower()
+            else str(uuid4())
+        )
+    except ValueError:
+        correlation_id = str(uuid4())
+
+    request.state.correlation_id = correlation_id
     response = await call_next(request)
     response.headers["X-Correlation-ID"] = correlation_id
     return response
@@ -61,7 +72,11 @@ async def readiness():
 
 @app.exception_handler(Exception)
 async def unexpected_error_handler(_: Request, exc: Exception):
-    logger.error("unhandled_service_error type=%s", type(exc).__name__)
+    logger.error(
+        "unhandled_service_error correlation_id=%s type=%s",
+        getattr(request.state, "correlation_id", "unknown"),
+        type(exc).__name__,
+    )
     return JSONResponse(
         status_code=500,
         content={
