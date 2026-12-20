@@ -15,6 +15,8 @@ BASE = {
     "quality_outcome": "PASS",
     "presentation_attack_outcome": "PASS",
     "model_version": "approved-model-1",
+    "issued_at": "2026-12-20T15:00:00Z",
+    "expires_at": "2026-12-20T15:00:20Z",
 }
 
 
@@ -38,6 +40,8 @@ def test_recognition_outcome_accepts_only_bounded_safe_metadata() -> None:
         {"employee_ref": "short"},
         {"employee_ref": "employee with spaces"},
         {"model_version": "x" * 65},
+        {"expires_at": "2026-12-20T15:02:00Z"},
+        {"issued_at": "2026-12-20T15:00:00+03:00"},
         {"face_embedding": [0.1, 0.2]},
         {"similarity_score": 0.99},
         {"image_bytes": "not-allowed"},
