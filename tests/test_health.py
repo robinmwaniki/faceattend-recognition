@@ -52,5 +52,5 @@ def test_invalid_correlation_id_is_replaced_with_server_uuid() -> None:
 
     assert response.status_code == 200
     generated_id = response.headers["x-correlation-id"]
-    UUID(generated_id)
+    assert str(UUID(generated_id)) == generated_id
     assert generated_id != "invalid trace value"
