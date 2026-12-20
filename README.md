@@ -59,3 +59,5 @@ The backend authenticates registered kiosks and remains the authority for employ
 `develop` is the integration branch; `main` is the release branch. Feature branches reference GitHub issues and target `develop`. CI runs on every branch push, and a separate required check rejects non-`feature/*` source branches targeting `develop`. See [branch policy](docs/BRANCH_POLICY.md).
 
 See [the attendance outcome contract](docs/ATTENDANCE_OUTCOME_CONTRACT.md) for the signed challenge/assertion profile.
+
+The service propagates backend `X-Correlation-ID` UUIDs for cross-service request tracing; see [SERVICE_CONTRACT.md](docs/SERVICE_CONTRACT.md).
