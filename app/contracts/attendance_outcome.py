@@ -30,7 +30,9 @@ class RecognitionOutcome(BaseModel):
     match_outcome: MatchOutcome = Field(alias="match")
     quality_outcome: AssessmentOutcome = Field(alias="quality")
     presentation_attack_outcome: AssessmentOutcome = Field(alias="liveness")
-    model_version: str | None = Field(default=None, min_length=1, max_length=64, alias="modelVersion")
+    model_version: str | None = Field(
+        default=None, min_length=1, max_length=64, alias="modelVersion"
+    )
 
     @model_validator(mode="after")
     def require_safe_approval_conditions(self) -> "RecognitionOutcome":
