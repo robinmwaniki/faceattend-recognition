@@ -83,7 +83,6 @@ def verify_backend_challenge(
     compact_token: str,
     *,
     expected_kiosk_id: UUID,
-    expected_employee_reference: UUID,
     expected_action: Literal["CHECK_IN", "CHECK_OUT"],
     settings: Settings | None = None,
     now: datetime | None = None,
@@ -138,7 +137,6 @@ def verify_backend_challenge(
             raise ChallengeVerificationError("Challenge is expired or outside its validity window")
         if (
             kiosk_id != expected_kiosk_id
-            or employee_reference != expected_employee_reference
             or claims["action"] != expected_action
         ):
             raise ChallengeVerificationError("Challenge does not match the current request")
