@@ -37,7 +37,7 @@ Malformed, expired, replayed or mismatched challenges; unavailable model; failed
 The recognition repository now provides cryptographic utilities; no HTTP recognition endpoint or model inference is enabled.
 
 1. The trusted kiosk runtime obtains a 30-second challenge from the backend and forwards the compact challenge JWS to the recognition service.
-2. `verify_backend_challenge` verifies the Ed25519 signature and exact JWS header/claim sets, pins `kid`, checks `iss=faceattend-backend`, `aud=faceattend-recognition`, `ver=1`, expiry and the expected kiosk UUID, employee UUID and action.
+2. `verify_backend_challenge` verifies the Ed25519 signature and exact JWS header/claim sets, pins `kid`, checks `iss=faceattend-backend`, `aud=faceattend-recognition`, `ver=1`, expiry, the authenticated kiosk UUID and the expected action. It returns the employee UUID from the signed `sub` claim; the caller must never accept an employee ID from the kiosk request body.
 3. Only after a verified challenge and an approved model outcome does `sign_recognition_assertion` sign a compact JWS. It refuses non-MATCH outcomes, failed quality/liveness, unapproved model versions, expired challenges or mismatched employee/challenge IDs.
 4. The assertion header is exactly `alg=EdDSA`, `typ=JWT`, `kid`. The payload contains exactly the ten response fields in this document. UTC timestamps are serialized with a `Z` suffix and assertion validity is at most 60 seconds.
 5. The kiosk forwards the signed assertion and challenge ID to the backend. The backend verifies the recognition signature and allowlisted model version, consumes the one-time challenge and alone creates the attendance event.
