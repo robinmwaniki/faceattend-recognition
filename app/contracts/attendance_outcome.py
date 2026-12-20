@@ -3,6 +3,7 @@
 This is metadata only. It does not authorize or create attendance events.
 """
 
+from datetime import datetime, timedelta, timezone
 from typing import Literal
 from uuid import UUID
 
@@ -33,9 +34,20 @@ class RecognitionOutcome(BaseModel):
     model_version: str | None = Field(
         default=None, min_length=1, max_length=64, alias="modelVersion"
     )
+    issued_at: datetime = Field(alias="issuedAt")
+    expires_at: datetime = Field(alias="expiresAt")
 
     @model_validator(mode="after")
     def require_safe_approval_conditions(self) -> "RecognitionOutcome":
+        if (
+            self.issued_at.tzinfo is None
+            or self.issued_at.utcoffset() != timedelta(0)
+            or self.expires_at.tzinfo is None
+            or self.expires_at.utcoffset() != timedelta(0)
+        ):
+            raise ValueError("issuedAt and expiresAt must be timezone-aware UTC instants")
+        if self.expires_at <= self.issued_at or self.expires_at > self.issued_at + timedelta(seconds=60):
+            raise ValueError("assertion expiry must be after issue time and within 60 seconds")
         if self.match_outcome == "MATCH" and (
             self.quality_outcome != "PASS"
             or self.presentation_attack_outcome != "PASS"
