@@ -1,7 +1,7 @@
 from uuid import UUID
 
-from pydantic import ValidationError
 import pytest
+from pydantic import ValidationError
 
 from app.contracts.attendance_outcome import RecognitionOutcome
 
