@@ -20,6 +20,7 @@ A `MATCH` is only a recognition result. It is **not** attendance authorization a
 | `quality_outcome` | `PASS`, `FAIL` or `UNAVAILABLE` (`quality`). |
 | `presentation_attack_outcome` | `PASS`, `FAIL` or `UNAVAILABLE` (`liveness`). |
 | `model_version` | Bounded approved model/weights identifier (`modelVersion`); absent while unavailable. |
+| `issued_at` / `expires_at` | UTC assertion validity instants (`issuedAt` / `expiresAt`); expiry must be after issue time and no more than 60 seconds later. |
 
 The schema rejects unknown fields, is immutable after validation, bounds opaque identifiers and model version, and rejects a `MATCH` unless quality and presentation-attack assessments pass and a model version is present. JSON aliases (`contractVersion`, `requestId`, `challengeId`, `employeeReference`, `match`, `quality`, `liveness`, `modelVersion`) align with the backend assertion contract.
 
