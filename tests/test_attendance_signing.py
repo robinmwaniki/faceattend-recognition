@@ -1,11 +1,11 @@
 import base64
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
 
 import pytest
 from cryptography.hazmat.primitives import serialization
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from app.config import Settings
 from app.contracts.attendance_outcome import RecognitionOutcome
@@ -21,7 +21,7 @@ from app.security.attendance_signing import (
 CHALLENGE_KEY_ID = "backend-challenge-test"
 ASSERTION_KEY_ID = "recognition-assertion-test"
 APPROVED_MODEL = "approved-model-v1"
-NOW = datetime(2026, 12, 20, 16, 0, 0, tzinfo=timezone.utc)
+NOW = datetime(2026, 12, 20, 16, 0, 0, tzinfo=UTC)
 
 
 def _private_key_der(key: Ed25519PrivateKey) -> str:
