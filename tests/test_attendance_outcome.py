@@ -67,3 +67,33 @@ def test_unavailable_service_result_is_explicit_and_non_approving() -> None:
     )
 
     assert outcome.match_outcome == "UNAVAILABLE"
+
+
+@pytest.mark.parametrize(
+    "forbidden_field",
+    [
+        "email",
+        "phone",
+        "notification_provider",
+        "notification_message",
+        "smtp_credentials",
+        "kiosk_credentials",
+        "attendance_timestamp",
+        "face_image",
+        "embedding",
+        "biometric_template",
+        "recognition_score",
+    ],
+)
+def test_recognition_outcome_rejects_notification_credentials_and_biometric_fields(
+    forbidden_field: str,
+) -> None:
+    with pytest.raises(ValidationError):
+        RecognitionOutcome.model_validate({**BASE, forbidden_field: "must-not-cross-boundary"})
+
+
+def test_recognition_outcome_is_immutable_after_validation() -> None:
+    outcome = RecognitionOutcome.model_validate(BASE)
+
+    with pytest.raises(ValidationError):
+        outcome.match_outcome = "NO_MATCH"
