@@ -9,7 +9,6 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-
 AssessmentOutcome = Literal["PASS", "FAIL", "UNAVAILABLE"]
 MatchOutcome = Literal["MATCH", "NO_MATCH", "UNAVAILABLE"]
 
