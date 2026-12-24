@@ -40,9 +40,7 @@ async def correlation_id_middleware(request: Request, call_next):
     try:
         parsed = UUID(supplied) if supplied is not None else None
         correlation_id = (
-            str(parsed)
-            if parsed is not None and str(parsed) == supplied.lower()
-            else str(uuid4())
+            str(parsed) if parsed is not None and str(parsed) == supplied.lower() else str(uuid4())
         )
     except ValueError:
         correlation_id = str(uuid4())
@@ -71,7 +69,7 @@ async def readiness():
 
 
 @app.exception_handler(Exception)
-async def unexpected_error_handler(_: Request, exc: Exception):
+async def unexpected_error_handler(request: Request, exc: Exception):
     logger.error(
         "unhandled_service_error correlation_id=%s type=%s",
         getattr(request.state, "correlation_id", "unknown"),

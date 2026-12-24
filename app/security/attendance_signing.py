@@ -135,10 +135,7 @@ def verify_backend_challenge(
             or issued_at > current_time + MAX_FUTURE_SKEW
         ):
             raise ChallengeVerificationError("Challenge is expired or outside its validity window")
-        if (
-            kiosk_id != expected_kiosk_id
-            or claims["action"] != expected_action
-        ):
+        if kiosk_id != expected_kiosk_id or claims["action"] != expected_action:
             raise ChallengeVerificationError("Challenge does not match the current request")
 
         return VerifiedAttendanceChallenge(
