@@ -3,11 +3,11 @@
 This is metadata only. It does not authorize or create attendance events.
 """
 
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
 from datetime import datetime, timedelta
 from typing import Literal
 from uuid import UUID
-
-from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 AssessmentOutcome = Literal["PASS", "FAIL", "UNAVAILABLE"]
@@ -46,10 +46,13 @@ class RecognitionOutcome(BaseModel):
             or self.expires_at > self.issued_at + timedelta(seconds=60)
         ):
             raise ValueError("assertion expiry must be after issue time and within 60 seconds")
-        if self.match_outcome == "MATCH" and (
-            self.quality_outcome != "PASS"
-            or self.presentation_attack_outcome != "PASS"
-            or self.model_version is None
+        if (
+            self.match_outcome == "MATCH"
+            and (
+                self.quality_outcome != "PASS"
+                or self.presentation_attack_outcome != "PASS"
+                or self.model_version is None
+            )
         ):
             raise ValueError(
                 "MATCH requires passing quality and presentation-attack assessments "
