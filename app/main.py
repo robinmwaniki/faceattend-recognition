@@ -71,7 +71,7 @@ async def readiness():
 
 
 @app.exception_handler(Exception)
-async def unexpected_error_handler(_: Request, exc: Exception):
+async def unexpected_error_handler(request: Request, exc: Exception):
     logger.error(
         "unhandled_service_error correlation_id=%s type=%s",
         getattr(request.state, "correlation_id", "unknown"),
