@@ -8,7 +8,7 @@ dependencies = [
   "fastapi>=0.115,<1.0",
   "pydantic-settings>=2.7,<3.0",
   "uvicorn[standard]>=0.34,<1.0",
-  "cryptography>=44.0,<48.0",
+  "cryptography>=50.0.0,<51.0.0",
 ]
 
 [dependency-groups]
