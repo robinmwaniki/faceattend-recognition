@@ -31,7 +31,6 @@ def test_unknown_routes_return_not_found() -> None:
     assert response.status_code == 404
 
 
-
 def test_correlation_id_is_propagated_when_client_supplies_a_uuid() -> None:
     correlation_id = str(uuid4())
 
