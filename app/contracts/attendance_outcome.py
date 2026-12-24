@@ -3,11 +3,11 @@
 This is metadata only. It does not authorize or create attendance events.
 """
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
-
 from datetime import datetime, timedelta
 from typing import Literal
 from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 AssessmentOutcome = Literal["PASS", "FAIL", "UNAVAILABLE"]
