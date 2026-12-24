@@ -40,18 +40,14 @@ class RecognitionOutcome(BaseModel):
             or self.expires_at.utcoffset() != timedelta(0)
         ):
             raise ValueError("issuedAt and expiresAt must be timezone-aware UTC instants")
-        if (
-            self.expires_at <= self.issued_at
-            or self.expires_at > self.issued_at + timedelta(seconds=60)
+        if self.expires_at <= self.issued_at or self.expires_at > self.issued_at + timedelta(
+            seconds=60
         ):
             raise ValueError("assertion expiry must be after issue time and within 60 seconds")
-        if (
-            self.match_outcome == "MATCH"
-            and (
-                self.quality_outcome != "PASS"
-                or self.presentation_attack_outcome != "PASS"
-                or self.model_version is None
-            )
+        if self.match_outcome == "MATCH" and (
+            self.quality_outcome != "PASS"
+            or self.presentation_attack_outcome != "PASS"
+            or self.model_version is None
         ):
             raise ValueError(
                 "MATCH requires passing quality and presentation-attack assessments "
