@@ -88,12 +88,8 @@ def _challenge_token(
         "exp": expires,
         "ver": "1",
     }
-    encoded_header = _encode_segment(
-        json.dumps(header, separators=(",", ":")).encode("utf-8")
-    )
-    encoded_claims = _encode_segment(
-        json.dumps(claims, separators=(",", ":")).encode("utf-8")
-    )
+    encoded_header = _encode_segment(json.dumps(header, separators=(",", ":")).encode("utf-8"))
+    encoded_claims = _encode_segment(json.dumps(claims, separators=(",", ":")).encode("utf-8"))
     signing_input = f"{encoded_header}.{encoded_claims}".encode("ascii")
     signature = private_key.sign(signing_input)
     return f"{encoded_header}.{encoded_claims}.{_encode_segment(signature)}"
