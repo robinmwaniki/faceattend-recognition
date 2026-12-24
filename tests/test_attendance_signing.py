@@ -88,12 +88,8 @@ def _challenge_token(
         "exp": expires,
         "ver": "1",
     }
-    encoded_header = _encode_segment(
-        json.dumps(header, separators=(",", ":")).encode("utf-8")
-    )
-    encoded_claims = _encode_segment(
-        json.dumps(claims, separators=(",", ":")).encode("utf-8")
-    )
+    encoded_header = _encode_segment(json.dumps(header, separators=(",", ":")).encode("utf-8"))
+    encoded_claims = _encode_segment(json.dumps(claims, separators=(",", ":")).encode("utf-8"))
     signing_input = f"{encoded_header}.{encoded_claims}".encode("ascii")
     signature = private_key.sign(signing_input)
     return f"{encoded_header}.{encoded_claims}.{_encode_segment(signature)}"
@@ -284,9 +280,7 @@ def test_refuses_non_match_unapproved_model_and_challenge_mismatch() -> None:
         expires_at=challenge.expires_at,
     )
     with pytest.raises(RecognitionAssertionError):
-        sign_recognition_assertion(
-            _outcome(challenge), other_challenge, settings=settings, now=NOW
-        )
+        sign_recognition_assertion(_outcome(challenge), other_challenge, settings=settings, now=NOW)
     with pytest.raises(RecognitionAssertionError):
         sign_recognition_assertion(
             _outcome(challenge, expires_at=NOW + timedelta(seconds=21)),
