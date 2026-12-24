@@ -5,7 +5,6 @@ from pydantic import ValidationError
 
 from app.contracts.attendance_outcome import RecognitionOutcome
 
-
 BASE = {
     "contract_version": "1",
     "request_id": "f90e3c62-5cc4-4e36-99a9-6f62efad79c2",
