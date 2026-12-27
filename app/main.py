@@ -1,9 +1,10 @@
 import contextvars
 import json
 import logging
+import re
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
-from uuid import UUID, uuid4
+from uuid import uuid4
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
@@ -11,6 +12,7 @@ from fastapi.responses import JSONResponse
 from app.config import get_settings
 
 settings = get_settings()
+SAFE_CORRELATION_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}")
 correlation_id_context: contextvars.ContextVar[str | None] = contextvars.ContextVar(
     "faceattend_correlation_id", default=None
 )
@@ -42,9 +44,7 @@ logger = logging.getLogger("faceattend.recognition")
 
 
 def normalize_correlation_id(supplied: str | None) -> str:
-    import re
-
-    if supplied is not None and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}", supplied):
+    if supplied is not None and SAFE_CORRELATION_ID.fullmatch(supplied):
         return supplied
     return str(uuid4())
 
