@@ -8,11 +8,15 @@ from pydantic import BaseModel, ConfigDict, Field
 class ImageQualityRequest(BaseModel):
     """Metadata contract only; raw image bytes are deliberately not accepted here."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=False)
 
     content_type: Literal["image/jpeg", "image/png"]
-    content_length: int = Field(gt=0, le=5_000_000)
-    capture_id: str = Field(min_length=8, max_length=128)
+    content_length: int = Field(strict=True, gt=0, le=5_000_000)
+    capture_id: str = Field(
+        min_length=8,
+        max_length=128,
+        pattern=r"^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$",
+    )
 
 
 class QualityAssessment(BaseModel):

@@ -23,6 +23,24 @@
 9. Do not queue biometric images for offline retries. When the backend challenge expires or a request fails, discard the frame and require a new authorized capture.
 10. Do not accept image payloads until the model, licence, privacy review, retention/deletion controls, security review and performance evidence are approved.
 
+## Metadata-only request contract (implemented foundation)
+
+The current `ImageQualityRequest` accepts metadata only; it is not an upload endpoint
+and must not be treated as proof that bytes have been received or inspected.
+
+- `content_type` is restricted to `image/jpeg` or `image/png`.
+- `content_length` must be a strict integer greater than zero and no greater
+  than 5,000,000 bytes. Booleans, floats and numeric strings are rejected.
+- `capture_id` is an opaque 8–128 character identifier restricted to ASCII
+  letters, digits, dot, underscore, colon and hyphen; whitespace and path/query
+  delimiters are rejected.
+- Unknown fields, including raw image bytes, are rejected.
+
+These checks validate declared metadata only. They do not validate an actual
+HTTP body, decoded image format, dimensions, pixel count or decompression cost.
+A future upload implementation must enforce those limits on the actual stream
+and decoded content on the server, independently of client declarations.
+
 ## Backend-signed challenge
 
 The recognition service accepts only a challenge envelope signed by the backend. The exact compact JWS format and key distribution are to be agreed with the backend contract.
