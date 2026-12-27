@@ -97,3 +97,26 @@ This is desk research only. It is not legal advice, a vendor quote, a licence gr
 5. Before procurement, obtain the exact model/weights identifier, immutable download source, SHA-256, complete licence text, training-data provenance disclosures, update policy and written commercial-use authorization.
 
 **Current decision remains: NOT APPROVED.** No weights are downloaded or bundled, no inference endpoint is enabled, and no employee biometric data is collected for evaluation by this change.
+
+## Additional candidate screening — Qualcomm MobileFaceNet (27 December 2026)
+
+Qualcomm's public AI Hub model card identifies a MobileFaceNet checkpoint with an Apache-2.0 model licence, a 112×112 input, a 128-dimensional embedding, and a stated training basis of MS-Celeb-1M. Qualcomm also publishes device-specific runtime profiling. These are useful screening facts, not proof that the exact artifact is suitable for FaceAttend.
+
+**Disposition: NOT APPROVED; do not download or integrate yet.**
+
+Reasons and required follow-up:
+
+1. The public model card names MS-Celeb-1M as training data. The dataset's published Microsoft Research licence states non-commercial academic research use only, and the dataset was subsequently withdrawn. The legal effect of those dataset terms on this particular downstream checkpoint is not resolved by the model card's Apache-2.0 label.
+2. The exact checkpoint provenance, training run, dataset version, rights-holder authorization and any downstream rights clearance must be confirmed in writing by Qualcomm and/or the original model publisher.
+3. Qualcomm's published benchmark and hardware profiling are vendor-reported. They do not establish FAR/FRR, demographic performance, spoof resistance or performance on FaceAttend's target kiosk hardware.
+4. The current public card describes a two-stage pipeline with RetinaFace detection and MobileFaceNet embeddings. Each exact component and weight file requires its own provenance, licence and security review.
+5. Do not treat the model's Apache-2.0 metadata as resolving dataset rights, biometric legal basis, privacy obligations or the suitability of the system for employee attendance.
+
+Primary public references:
+
+- Qualcomm AI Hub MobileFaceNet model card and model licence: https://aihub.qualcomm.com/models/mobile_facenet
+- Qualcomm model repository/model card: https://huggingface.co/qualcomm/MobileFaceNet
+- Microsoft Research License Agreement for MS-Celeb-1M (non-commercial use only): https://frchallenge.github.io/assets/MSR-LA%20Data-MSCeleb.pdf
+- IEEE Computer Society dataset guidance discussing withdrawn datasets: https://computer-assist.freshdesk.com/support/solutions/articles/157000006281-about-datasets
+
+This screening does not change the decision record: **NOT APPROVED**. Do not download model weights, run inference, collect employee biometrics or use this candidate in a pilot until provenance and commercial rights are independently resolved and the full evaluation gate is passed.
