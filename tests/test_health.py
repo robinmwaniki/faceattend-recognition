@@ -1,8 +1,19 @@
+import asyncio
+import json
+import logging
 from uuid import UUID, uuid4
 
 from fastapi.testclient import TestClient
 
-from app.main import app
+from starlette.requests import Request
+from starlette.responses import Response
+
+from app.main import (
+    StructuredJsonFormatter,
+    app,
+    correlation_id_context,
+    correlation_id_middleware,
+)
 
 client = TestClient(app)
 
@@ -53,3 +64,72 @@ def test_invalid_correlation_id_is_replaced_with_server_uuid() -> None:
     generated_id = response.headers["x-correlation-id"]
     assert str(UUID(generated_id)) == generated_id
     assert generated_id != "invalid trace value"
+
+
+def test_safe_non_uuid_correlation_id_is_propagated_unchanged() -> None:
+    correlation_id = "trace-123:segment_4"
+
+    response = client.get(
+        "/health/live",
+        headers={"X-Correlation-ID": correlation_id},
+    )
+
+    assert response.status_code == 200
+    assert response.headers["x-correlation-id"] == correlation_id
+
+
+def test_structured_log_contains_correlation_context_without_payload_fields() -> None:
+    correlation_id = "trace-123:segment_4"
+    token = correlation_id_context.set(correlation_id)
+    try:
+        record = logging.LogRecord(
+            "faceattend.recognition",
+            logging.INFO,
+            __file__,
+            1,
+            "service_probe_completed",
+            (),
+            None,
+        )
+        payload = json.loads(StructuredJsonFormatter().format(record))
+    finally:
+        correlation_id_context.reset(token)
+
+    assert payload["correlation_id"] == correlation_id
+    assert payload["message"] == "service_probe_completed"
+    assert payload["level"] == "INFO"
+    assert "password" not in payload
+    assert "recognitionAssertion" not in payload
+
+
+def test_correlation_context_is_reset_after_request_exception() -> None:
+    correlation_id = "trace-123:segment_4"
+    scope = {
+        "type": "http",
+        "asgi": {"version": "3.0"},
+        "http_version": "1.1",
+        "method": "GET",
+        "scheme": "http",
+        "path": "/health/live",
+        "raw_path": b"/health/live",
+        "query_string": b"",
+        "headers": [(b"x-correlation-id", correlation_id.encode())],
+        "server": ("test", 80),
+        "client": ("test", 123),
+    }
+    request = Request(scope)
+
+    async def fail(_request: Request) -> Response:
+        assert correlation_id_context.get() == correlation_id
+        raise RuntimeError("synthetic failure")
+
+    async def invoke() -> None:
+        try:
+            await correlation_id_middleware(request, fail)
+        except RuntimeError as error:
+            assert str(error) == "synthetic failure"
+        else:
+            raise AssertionError("Expected middleware to propagate the failure")
+        assert correlation_id_context.get() is None
+
+    asyncio.run(invoke())
