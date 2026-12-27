@@ -4,7 +4,6 @@ import logging
 from uuid import UUID, uuid4
 
 from fastapi.testclient import TestClient
-
 from starlette.requests import Request
 from starlette.responses import Response
 
