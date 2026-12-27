@@ -70,3 +70,30 @@ A blank or unsupported result is **unknown**, not a pass. Record the evidence lo
 | Decision date | Pending |
 
 Approval requires all mandatory evidence to be reviewed by the designated technical, security and privacy/legal owners. This scorecard is a process artifact; it does not approve a model, enable recognition endpoints or authorize collection of employee biometrics.
+
+
+## Preliminary public-source licence research (27 December 2026)
+
+This is desk research only. It is not legal advice, a vendor quote, a licence grant, or model approval. Exact weight files and governing terms must be reviewed before any download or deployment.
+
+| Candidate family | Public-source finding | FaceAttend disposition |
+|---|---|---|
+| InsightFace model packages (including `buffalo_l` / `antelopev2`) | The upstream project states that its inference code is MIT licensed, while pretrained model weights are restricted to non-commercial research. Its current model documentation directs commercial users to obtain separate licensing for the weights. | **Not cleared for commercial use.** Keep as a research candidate only if a written commercial licence for the exact weights is obtained and reviewed. |
+| AdaFace pretrained checkpoints | The upstream AdaFace project states that pretrained models are free for non-commercial research and that commercial use requires a licence from MSU Technologies. | **Not cleared for commercial use.** Require written permission for the exact checkpoint, training-data provenance and redistribution/deployment terms. |
+
+### Primary references
+
+- InsightFace upstream licence statement: https://github.com/deepinsight/insightface#license
+- InsightFace model-zoo licence guidance: https://github.com/deepinsight/insightface/tree/master/python-package/docs
+- AdaFace upstream pretrained-model and licence statement: https://github.com/mk-minchul/AdaFace#pretrained-models
+- NIST Face Recognition Vendor Test (FRVT), including 1:1 verification and demographic-effects evaluation: https://www.nist.gov/programs-projects/face-recognition-vendor-test-frvt
+
+### Research implications
+
+1. A permissive licence on inference code does not grant rights to separately distributed pretrained weights or their training data.
+2. Neither candidate is approved for a commercial employee-attendance deployment on the evidence above.
+3. No model accuracy, demographic parity, liveness capability, or kiosk-hardware performance is inferred from these licence statements. Those require independent evaluation using an approved and representative protocol.
+4. NIST publishes demographic-effects work and ongoing 1:1 verification evaluations; FaceAttend must still validate its own operating conditions and cannot substitute vendor rankings for local evidence.
+5. Before procurement, obtain the exact model/weights identifier, immutable download source, SHA-256, complete licence text, training-data provenance disclosures, update policy and written commercial-use authorization.
+
+**Current decision remains: NOT APPROVED.** No weights are downloaded or bundled, no inference endpoint is enabled, and no employee biometric data is collected for evaluation by this change.
