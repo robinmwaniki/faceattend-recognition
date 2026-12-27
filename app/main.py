@@ -1,5 +1,8 @@
+import contextvars
+import json
 import logging
 from contextlib import asynccontextmanager
+from datetime import datetime, timezone
 from uuid import UUID, uuid4
 
 from fastapi import FastAPI, Request
@@ -8,11 +11,42 @@ from fastapi.responses import JSONResponse
 from app.config import get_settings
 
 settings = get_settings()
-logging.basicConfig(
-    level=settings.log_level.upper(),
-    format="%(asctime)s %(levelname)s %(name)s %(message)s",
+correlation_id_context: contextvars.ContextVar[str | None] = contextvars.ContextVar(
+    "faceattend_correlation_id", default=None
 )
+
+
+class StructuredJsonFormatter(logging.Formatter):
+    def format(self, record: logging.LogRecord) -> str:
+        timestamp = (
+            datetime.fromtimestamp(record.created, tz=timezone.utc)
+            .isoformat(timespec="milliseconds")
+            .replace("+00:00", "Z")
+        )
+        payload = {
+            "timestamp": timestamp,
+            "level": record.levelname,
+            "logger": record.name,
+            "message": record.getMessage(),
+            "correlation_id": correlation_id_context.get(),
+        }
+        if record.exc_info:
+            payload["exception_type"] = record.exc_info[0].__name__
+        return json.dumps(payload, separators=(",", ":"), ensure_ascii=False)
+
+
+handler = logging.StreamHandler()
+handler.setFormatter(StructuredJsonFormatter())
+logging.basicConfig(level=settings.log_level.upper(), handlers=[handler], force=True)
 logger = logging.getLogger("faceattend.recognition")
+
+
+def normalize_correlation_id(supplied: str | None) -> str:
+    import re
+
+    if supplied is not None and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}", supplied):
+        return supplied
+    return str(uuid4())
 
 
 @asynccontextmanager
@@ -36,19 +70,15 @@ app = FastAPI(
 
 @app.middleware("http")
 async def correlation_id_middleware(request: Request, call_next):
-    supplied = request.headers.get("X-Correlation-ID")
-    try:
-        parsed = UUID(supplied) if supplied is not None else None
-        correlation_id = (
-            str(parsed) if parsed is not None and str(parsed) == supplied.lower() else str(uuid4())
-        )
-    except ValueError:
-        correlation_id = str(uuid4())
-
+    correlation_id = normalize_correlation_id(request.headers.get("X-Correlation-ID"))
     request.state.correlation_id = correlation_id
-    response = await call_next(request)
-    response.headers["X-Correlation-ID"] = correlation_id
-    return response
+    context_token = correlation_id_context.set(correlation_id)
+    try:
+        response = await call_next(request)
+        response.headers["X-Correlation-ID"] = correlation_id
+        return response
+    finally:
+        correlation_id_context.reset(context_token)
 
 
 @app.get("/health/live", tags=["health"])
@@ -71,8 +101,7 @@ async def readiness():
 @app.exception_handler(Exception)
 async def unexpected_error_handler(request: Request, exc: Exception):
     logger.error(
-        "unhandled_service_error correlation_id=%s type=%s",
-        getattr(request.state, "correlation_id", "unknown"),
+        "unhandled_service_error type=%s",
         type(exc).__name__,
     )
     return JSONResponse(
