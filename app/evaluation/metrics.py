@@ -1,0 +1,89 @@
+"""Pure offline verification metrics for approved evaluation datasets.
+
+This module never loads images, embeddings, models, or employee records.
+"""
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+from math import isfinite
+
+
+@dataclass(frozen=True, slots=True)
+class VerificationSample:
+    """One labelled score from an offline evaluation run."""
+
+    is_genuine: bool
+    score: float
+
+
+@dataclass(frozen=True, slots=True)
+class VerificationMetrics:
+    """Confusion counts and rates for one explicitly selected threshold."""
+
+    threshold: float
+    genuine_count: int
+    impostor_count: int
+    true_accepts: int
+    false_rejects: int
+    false_accepts: int
+    true_rejects: int
+    false_accept_rate: float
+    false_reject_rate: float
+
+
+def evaluate_threshold(
+    samples: Sequence[VerificationSample], threshold: float
+) -> VerificationMetrics:
+    """Evaluate scores at a threshold; higher scores are treated as stronger matches.
+
+    Both genuine and impostor samples are required so neither rate is undefined.
+    The caller is responsible for dataset governance and threshold selection.
+    """
+    if isinstance(threshold, bool) or not isinstance(threshold, (int, float)):
+        raise ValueError("threshold must be a finite number")
+    if not isfinite(threshold):
+        raise ValueError("threshold must be a finite number")
+    if not samples:
+        raise ValueError("at least one genuine and one impostor sample are required")
+
+    genuine_count = impostor_count = 0
+    true_accepts = false_rejects = false_accepts = true_rejects = 0
+
+    for sample in samples:
+        if not isinstance(sample, VerificationSample):
+            raise ValueError("samples must contain VerificationSample values")
+        if not isinstance(sample.is_genuine, bool):
+            raise ValueError("is_genuine must be a boolean")
+        if isinstance(sample.score, bool) or not isinstance(sample.score, (int, float)):
+            raise ValueError("score must be a finite number")
+        if not isfinite(sample.score):
+            raise ValueError("score must be a finite number")
+
+        accepted = sample.score >= threshold
+        if sample.is_genuine:
+            genuine_count += 1
+            if accepted:
+                true_accepts += 1
+            else:
+                false_rejects += 1
+        else:
+            impostor_count += 1
+            if accepted:
+                false_accepts += 1
+            else:
+                true_rejects += 1
+
+    if genuine_count == 0 or impostor_count == 0:
+        raise ValueError("at least one genuine and one impostor sample are required")
+
+    return VerificationMetrics(
+        threshold=float(threshold),
+        genuine_count=genuine_count,
+        impostor_count=impostor_count,
+        true_accepts=true_accepts,
+        false_rejects=false_rejects,
+        false_accepts=false_accepts,
+        true_rejects=true_rejects,
+        false_accept_rate=false_accepts / impostor_count,
+        false_reject_rate=false_rejects / genuine_count,
+    )
