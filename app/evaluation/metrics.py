@@ -87,3 +87,19 @@ def evaluate_threshold(
         false_accept_rate=false_accepts / impostor_count,
         false_reject_rate=false_rejects / genuine_count,
     )
+
+
+def evaluate_curve(
+    samples: Sequence[VerificationSample],
+) -> tuple[VerificationMetrics, ...]:
+    """Return empirical ROC/DET operating points at each observed score.
+
+    Thresholds are returned from highest to lowest. Each point contains FAR
+    and FRR, from which a ROC point (FAR, 1 - FRR) or DET point
+    (FAR, FRR) can be plotted. This helper does not select an operating
+    threshold or estimate confidence intervals.
+    """
+    # Reuse the strict validation and class-balance checks in the threshold evaluator.
+    evaluate_threshold(samples, threshold=0.0)
+    thresholds = sorted({float(sample.score) for sample in samples}, reverse=True)
+    return tuple(evaluate_threshold(samples, threshold=value) for value in thresholds)
