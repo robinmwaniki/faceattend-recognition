@@ -87,3 +87,48 @@ def test_rejects_untyped_sample_and_non_boolean_label() -> None:
             ],
             threshold=0.5,
         )
+
+
+def test_evaluate_curve_returns_descending_empirical_threshold_points() -> None:
+    from app.evaluation.metrics import evaluate_curve
+
+    samples = [
+        VerificationSample(is_genuine=True, score=0.9),
+        VerificationSample(is_genuine=True, score=0.7),
+        VerificationSample(is_genuine=False, score=0.8),
+        VerificationSample(is_genuine=False, score=0.1),
+    ]
+
+    points = evaluate_curve(samples)
+
+    assert [point.threshold for point in points] == [0.9, 0.8, 0.7, 0.1]
+    assert [(point.false_accept_rate, point.false_reject_rate) for point in points] == [
+        (0.0, 0.5),
+        (0.5, 0.5),
+        (0.5, 0.0),
+        (1.0, 0.0),
+    ]
+
+
+def test_evaluate_curve_collapses_tied_scores_into_one_threshold() -> None:
+    from app.evaluation.metrics import evaluate_curve
+
+    points = evaluate_curve(
+        [
+            VerificationSample(is_genuine=True, score=0.8),
+            VerificationSample(is_genuine=False, score=0.8),
+            VerificationSample(is_genuine=True, score=0.4),
+            VerificationSample(is_genuine=False, score=0.2),
+        ]
+    )
+
+    assert [point.threshold for point in points] == [0.8, 0.4, 0.2]
+    assert points[0].true_accepts == 1
+    assert points[0].false_accepts == 1
+
+
+def test_evaluate_curve_reuses_sample_validation() -> None:
+    from app.evaluation.metrics import evaluate_curve
+
+    with pytest.raises(ValueError, match="genuine and one impostor"):
+        evaluate_curve([VerificationSample(is_genuine=True, score=0.8)])
