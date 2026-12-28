@@ -9,7 +9,10 @@ def test_verification_protocol_requires_identity_disjoint_partitions() -> None:
     assert "mutually exclusive across enrollment/reference" in documentation
     assert "development/calibration" in documentation
     assert "final holdout test partitions" in documentation
-    assert "Keep captures and sessions belonging to one identity in the same partition" in documentation
+    assert (
+        "Keep captures and sessions belonging to one identity in the same partition"
+        in documentation
+    )
     assert "evaluate it once" in documentation
 
 
