@@ -51,7 +51,7 @@ def test_rejects_invalid_trial_count(trials) -> None:
         wilson_interval(1, trials)
 
 
-@pytest.mark.parametrize("z_score", [0, -1, math.nan, math.inf, True, "1.96"])
-def test_rejects_invalid_z_score(z_score) -> None:
+@pytest.mark.parametrize("z_score", [0, -1, math.nan, math.inf, True, "1.96", 1e308])
+def test_rejects_invalid_or_overflowing_z_score(z_score) -> None:
     with pytest.raises(ValueError, match="z_score"):
         wilson_interval(1, 5, z_score=z_score)

@@ -41,8 +41,11 @@ def wilson_interval(
     if not isfinite(z_score) or z_score <= 0:
         raise ValueError("z_score must be a positive finite number")
 
-    proportion = successes / trials
     z_squared = z_score * z_score
+    if not isfinite(z_squared):
+        raise ValueError("z_score is too large for a finite Wilson calculation")
+
+    proportion = successes / trials
     denominator = 1 + z_squared / trials
     center = (proportion + z_squared / (2 * trials)) / denominator
     margin = (
