@@ -15,7 +15,8 @@ The evaluation module can produce empirical verification operating points from a
 
 - This is a threshold sweep over supplied scores, not a model benchmark.
 - It does not select an operating threshold or make a business-risk decision.
-- It does not compute confidence intervals, subgroup metrics, calibration-set separation, or statistical significance.
+- Each operating point includes nominal 95% Wilson intervals for FAR and FRR. These quantify binomial uncertainty in the supplied counts only; they do not correct for repeated identities, sampling bias or dataset shift.
+- It does not compute subgroup metrics, calibration-set separation, or statistical significance.
 - It does not validate dataset provenance, lawful basis, representativeness, or quality.
 - No real or employee biometric data is included in tests; fixtures are synthetic numeric values.
 

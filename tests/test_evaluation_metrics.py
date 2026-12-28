@@ -132,3 +132,45 @@ def test_evaluate_curve_reuses_sample_validation() -> None:
 
     with pytest.raises(ValueError, match="genuine and one impostor"):
         evaluate_curve([VerificationSample(is_genuine=True, score=0.8)])
+
+
+def test_threshold_metrics_include_wilson_intervals_for_far_and_frr() -> None:
+    result = evaluate_threshold(
+        [
+            VerificationSample(is_genuine=True, score=0.91),
+            VerificationSample(is_genuine=True, score=0.72),
+            VerificationSample(is_genuine=False, score=0.81),
+            VerificationSample(is_genuine=False, score=0.22),
+        ],
+        threshold=0.8,
+    )
+
+    assert result.false_accept_interval.successes == result.false_accepts == 1
+    assert result.false_accept_interval.trials == result.impostor_count == 2
+    assert result.false_reject_interval.successes == result.false_rejects == 1
+    assert result.false_reject_interval.trials == result.genuine_count == 2
+    assert (
+        result.false_accept_interval.lower_bound
+        < result.false_accept_rate
+        < result.false_accept_interval.upper_bound
+    )
+    assert (
+        result.false_reject_interval.lower_bound
+        < result.false_reject_rate
+        < result.false_reject_interval.upper_bound
+    )
+
+
+def test_zero_false_accepts_have_nonzero_upper_confidence_bound() -> None:
+    result = evaluate_threshold(
+        [
+            VerificationSample(is_genuine=True, score=0.9),
+            VerificationSample(is_genuine=False, score=0.1),
+            VerificationSample(is_genuine=False, score=0.2),
+        ],
+        threshold=0.5,
+    )
+
+    assert result.false_accept_rate == 0
+    assert result.false_accept_interval.lower_bound == 0
+    assert result.false_accept_interval.upper_bound > 0

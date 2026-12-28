@@ -7,6 +7,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from math import isfinite
 
+from app.evaluation.confidence import ProportionConfidenceInterval, wilson_interval
+
 
 @dataclass(frozen=True, slots=True)
 class VerificationSample:
@@ -18,7 +20,7 @@ class VerificationSample:
 
 @dataclass(frozen=True, slots=True)
 class VerificationMetrics:
-    """Confusion counts and rates for one explicitly selected threshold."""
+    """Confusion counts, rates and nominal 95% Wilson intervals."""
 
     threshold: float
     genuine_count: int
@@ -29,15 +31,19 @@ class VerificationMetrics:
     true_rejects: int
     false_accept_rate: float
     false_reject_rate: float
+    false_accept_interval: ProportionConfidenceInterval
+    false_reject_interval: ProportionConfidenceInterval
 
 
 def evaluate_threshold(
     samples: Sequence[VerificationSample], threshold: float
 ) -> VerificationMetrics:
-    """Evaluate scores at a threshold; higher scores are treated as stronger matches.
+    """Evaluate scores and nominal 95% FAR/FRR Wilson intervals.
 
-    Both genuine and impostor samples are required so neither rate is undefined.
-    The caller is responsible for dataset governance and threshold selection.
+    Higher scores are treated as stronger matches. Intervals quantify
+    binomial sampling uncertainty for the supplied aggregate counts only.
+    Both genuine and impostor samples are required. The caller is responsible
+    for dataset governance and threshold selection.
     """
     if isinstance(threshold, bool) or not isinstance(threshold, (int, float)):
         raise ValueError("threshold must be a finite number")
@@ -86,6 +92,8 @@ def evaluate_threshold(
         true_rejects=true_rejects,
         false_accept_rate=false_accepts / impostor_count,
         false_reject_rate=false_rejects / genuine_count,
+        false_accept_interval=wilson_interval(false_accepts, impostor_count),
+        false_reject_interval=wilson_interval(false_rejects, genuine_count),
     )
 
 
@@ -97,7 +105,7 @@ def evaluate_curve(
     Thresholds are returned from highest to lowest. Each point contains FAR
     and FRR, from which a ROC point (FAR, 1 - FRR) or DET point
     (FAR, FRR) can be plotted. This helper does not select an operating
-    threshold or estimate confidence intervals.
+    threshold or estimate a production operating point.
     """
     # Reuse the strict validation and class-balance checks in the threshold evaluator.
     evaluate_threshold(samples, threshold=0.0)
