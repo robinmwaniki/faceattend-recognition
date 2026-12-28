@@ -1,5 +1,4 @@
 from pathlib import Path
-
 from app.contracts.attendance_outcome import RecognitionOutcome
 
 
