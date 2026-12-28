@@ -109,6 +109,7 @@ def _signed_raw_payload_token(
     signature = private_key.sign(signing_input)
     return f"{encoded_header}.{encoded_payload}.{_encode_segment(signature)}"
 
+
 def _outcome(
     challenge: VerifiedAttendanceChallenge,
     *,
@@ -310,6 +311,7 @@ def test_signing_fails_closed_when_keys_or_model_allowlist_are_missing() -> None
     with pytest.raises(SigningConfigurationError):
         sign_recognition_assertion(outcome, challenge, settings=Settings(_env_file=None), now=NOW)
 
+
 def test_rejects_duplicate_claim_members_even_with_a_valid_signature() -> None:
     backend_key = Ed25519PrivateKey.generate()
     recognition_key = Ed25519PrivateKey.generate()
@@ -411,4 +413,3 @@ def test_rejects_oversized_compact_challenge_before_decoding() -> None:
             settings=settings,
             now=NOW,
         )
-
