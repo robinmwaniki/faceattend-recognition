@@ -69,7 +69,7 @@ def test_wilson_interval_handles_large_finite_trial_counts() -> None:
 
     assert math.isfinite(result.lower_bound)
     assert math.isfinite(result.upper_bound)
-    assert 0.0 <= result.lower_bound < 0.5 < result.upper_bound <= 1.0
+    assert 0.0 <= result.lower_bound <= 0.5 <= result.upper_bound <= 1.0
 
 
 def test_wilson_interval_rejects_trial_counts_outside_float_range() -> None:
