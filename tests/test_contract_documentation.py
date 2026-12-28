@@ -41,7 +41,6 @@ def test_contract_guide_preserves_authoritative_backend_and_privacy_boundaries()
         assert statement in documentation
 
 
-
 def test_service_contract_documents_the_actual_correlation_id_format() -> None:
     from app.main import SAFE_CORRELATION_ID
 
