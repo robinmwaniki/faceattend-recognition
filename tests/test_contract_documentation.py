@@ -39,3 +39,18 @@ def test_contract_guide_preserves_authoritative_backend_and_privacy_boundaries()
     )
     for statement in required_boundary_statements:
         assert statement in documentation
+
+
+def test_service_contract_documents_the_actual_correlation_id_format() -> None:
+    from app.main import SAFE_CORRELATION_ID
+
+    documentation = (Path(__file__).parents[1] / "docs" / "SERVICE_CONTRACT.md").read_text(
+        encoding="utf-8"
+    )
+
+    assert "bounded identifier" in documentation
+    assert "letters, digits, dots, underscores, colons and hyphens" in documentation
+    assert "canonical UUID" not in documentation
+    assert SAFE_CORRELATION_ID.fullmatch("trace-123:segment_4")
+    assert SAFE_CORRELATION_ID.fullmatch("invalid trace value") is None
+    assert SAFE_CORRELATION_ID.fullmatch("x" * 129) is None
