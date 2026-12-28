@@ -95,7 +95,6 @@ def _challenge_token(
     return f"{encoded_header}.{encoded_claims}.{_encode_segment(signature)}"
 
 
-
 def _signed_raw_payload_token(
     private_key: Ed25519PrivateKey,
     payload: bytes,
@@ -323,9 +322,11 @@ def test_rejects_duplicate_claim_members_even_with_a_valid_signature() -> None:
         kiosk_id=challenge.kiosk_id,
     )
     claims = json.loads(_decode_segment(valid_token.split(".")[1]))
-    raw_claims = json.dumps(claims, separators=(",", ":")).replace(
-        '"iss":', '"iss":"attacker-controlled","iss":', 1
-    ).encode("utf-8")
+    raw_claims = (
+        json.dumps(claims, separators=(",", ":"))
+        .replace('"iss":', '"iss":"attacker-controlled","iss":', 1)
+        .encode("utf-8")
+    )
     token = _signed_raw_payload_token(backend_key, raw_claims)
 
     with pytest.raises(ChallengeVerificationError):
