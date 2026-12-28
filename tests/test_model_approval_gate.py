@@ -37,5 +37,5 @@ def test_research_candidates_are_not_mistaken_for_approved_models() -> None:
     documentation = MODEL_EVALUATION_DOCUMENT.read_text(encoding="utf-8")
 
     assert "**Not cleared for commercial use.**" in documentation
-    assert "**NOT APPROVED; do not download or integrate yet.**" in documentation
+    assert "**Disposition: NOT APPROVED; do not download or integrate yet.**" in documentation
     assert "This screening does not change the decision record" in documentation
