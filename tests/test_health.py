@@ -3,6 +3,7 @@ import json
 import logging
 from uuid import UUID, uuid4
 
+import pytest
 from fastapi.testclient import TestClient
 from starlette.requests import Request
 from starlette.responses import Response
@@ -132,3 +133,19 @@ def test_correlation_context_is_reset_after_request_exception() -> None:
         assert correlation_id_context.get() is None
 
     asyncio.run(invoke())
+
+
+@pytest.mark.parametrize(
+    ("method", "path"),
+    [
+        ("POST", "/v1/capture"),
+        ("POST", "/v1/recognize"),
+        ("POST", "/v1/embeddings"),
+        ("POST", "/v1/liveness"),
+    ],
+)
+def test_biometric_processing_routes_are_not_exposed(method: str, path: str) -> None:
+    response = client.request(method, path, json={"image": "must-not-be-accepted"})
+
+    assert response.status_code == 404
+    assert "image" not in response.text
