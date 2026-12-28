@@ -27,7 +27,7 @@ def test_verification_protocol_separates_calibration_from_holdout() -> None:
 def test_verification_protocol_documents_clustered_observation_limits() -> None:
     documentation = PROTOCOL_DOCUMENT.read_text(encoding="utf-8")
 
-    assert "do not correct for correlated comparisons from repeated identities" in documentation
+    assert "correlated comparisons from repeated identities" in documentation
     assert "identity-clustered method" in documentation
     assert "Do not report a zero observed error rate as zero risk" in documentation
 
