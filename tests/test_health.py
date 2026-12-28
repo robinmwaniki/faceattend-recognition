@@ -3,9 +3,8 @@ import json
 import logging
 from uuid import UUID, uuid4
 
-import pytest
-
 from fastapi.testclient import TestClient
+import pytest
 from starlette.requests import Request
 from starlette.responses import Response
 
