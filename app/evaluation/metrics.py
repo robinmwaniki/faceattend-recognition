@@ -35,6 +35,17 @@ class VerificationMetrics:
     false_reject_interval: ProportionConfidenceInterval
 
 
+def _finite_float(value: int | float, field: str) -> float:
+    """Convert a numeric input to a finite float without leaking overflow errors."""
+    try:
+        result = float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{field} must be a finite number") from exc
+    if not isfinite(result):
+        raise ValueError(f"{field} must be a finite number")
+    return result
+
+
 def evaluate_threshold(
     samples: Sequence[VerificationSample], threshold: float
 ) -> VerificationMetrics:
@@ -47,8 +58,7 @@ def evaluate_threshold(
     """
     if isinstance(threshold, bool) or not isinstance(threshold, (int, float)):
         raise ValueError("threshold must be a finite number")
-    if not isfinite(threshold):
-        raise ValueError("threshold must be a finite number")
+    threshold_value = _finite_float(threshold, "threshold")
     if not samples:
         raise ValueError("at least one genuine and one impostor sample are required")
 
@@ -62,10 +72,9 @@ def evaluate_threshold(
             raise ValueError("is_genuine must be a boolean")
         if isinstance(sample.score, bool) or not isinstance(sample.score, (int, float)):
             raise ValueError("score must be a finite number")
-        if not isfinite(sample.score):
-            raise ValueError("score must be a finite number")
+        score = _finite_float(sample.score, "score")
 
-        accepted = sample.score >= threshold
+        accepted = score >= threshold_value
         if sample.is_genuine:
             genuine_count += 1
             if accepted:
@@ -83,7 +92,7 @@ def evaluate_threshold(
         raise ValueError("at least one genuine and one impostor sample are required")
 
     return VerificationMetrics(
-        threshold=float(threshold),
+        threshold=threshold_value,
         genuine_count=genuine_count,
         impostor_count=impostor_count,
         true_accepts=true_accepts,
