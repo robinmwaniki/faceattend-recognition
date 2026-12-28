@@ -46,7 +46,7 @@ def test_capture_contract_preserves_signed_challenge_and_backend_authority() -> 
     documentation = " ".join(CAPTURE_CONTRACT.read_text(encoding="utf-8").split())
 
     assert "signed by the backend" in documentation
-    assert "reject none and algorithm substitution" in documentation
+    assert "reject `none` and algorithm substitution" in documentation
     assert "backend verifies its signature" in documentation
     assert "remains authoritative for attendance state" in documentation
     assert "never authenticates as a kiosk" in documentation
