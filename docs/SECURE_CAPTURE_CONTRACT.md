@@ -98,3 +98,14 @@ No raw image, embedding, biometric template, similarity score or internal model 
 ## Enablement gate
 
 This document does not enable camera capture or image processing. Before implementation, align the challenge/assertion claims and signing-key rotation procedure with the backend contract, approve the exact model and licence, complete privacy/security reviews, and record measured device performance. Until then, the recognition service remains disabled and the kiosk UI must continue to show that attendance is unavailable.
+
+
+## Current runtime route guard
+
+The current service exposes health endpoints only. Automated tests assert that
+`POST /v1/capture`, `POST /v1/recognize`, `POST /v1/embeddings` and
+`POST /v1/liveness` remain unavailable. These negative route tests are an
+intentional safety gate, not a placeholder implementation. A future endpoint
+must not be added until the enablement gate above is satisfied and its own
+authorization, request-body validation, retention, audit and failure tests are
+reviewed.
