@@ -55,3 +55,9 @@ def test_rejects_invalid_trial_count(trials) -> None:
 def test_rejects_invalid_or_overflowing_z_score(z_score) -> None:
     with pytest.raises(ValueError, match="z_score"):
         wilson_interval(1, 5, z_score=z_score)
+
+
+@pytest.mark.parametrize("z_score", [10**400])
+def test_rejects_integer_z_score_outside_float_range(z_score) -> None:
+    with pytest.raises(ValueError, match="z_score"):
+        wilson_interval(1, 5, z_score=z_score)
