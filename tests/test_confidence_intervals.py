@@ -63,7 +63,6 @@ def test_rejects_integer_z_score_outside_float_range(z_score) -> None:
         wilson_interval(1, 5, z_score=z_score)
 
 
-
 def test_wilson_interval_handles_large_finite_trial_counts() -> None:
     trials = 10**200
     result = wilson_interval(trials // 2, trials)
