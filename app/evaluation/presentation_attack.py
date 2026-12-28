@@ -4,6 +4,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from math import isfinite
 
+from app.evaluation.confidence import ProportionConfidenceInterval, wilson_interval
+
 
 @dataclass(frozen=True, slots=True)
 class PresentationAttackSample:
@@ -15,7 +17,7 @@ class PresentationAttackSample:
 
 @dataclass(frozen=True, slots=True)
 class PresentationAttackMetrics:
-    """APCER/BPCER counts and rates for one explicit threshold."""
+    """APCER/BPCER counts, rates and Wilson intervals at one threshold."""
 
     threshold: float
     attack_count: int
@@ -26,15 +28,19 @@ class PresentationAttackMetrics:
     bona_fide_rejects: int
     apcer: float
     bpcer: float
+    apcer_interval: ProportionConfidenceInterval
+    bpcer_interval: ProportionConfidenceInterval
 
 
 def evaluate_presentation_attack_threshold(
     samples: Sequence[PresentationAttackSample], threshold: float
 ) -> PresentationAttackMetrics:
-    """Compute APCER/BPCER; higher scores mean stronger bona-fide confidence.
+    """Compute APCER/BPCER and nominal 95% Wilson intervals.
 
-    This function evaluates supplied numeric scores only. It does not detect
-    attacks, select thresholds, or establish real-world liveness performance.
+    Higher scores mean stronger bona-fide confidence. Intervals quantify
+    binomial sampling uncertainty for the supplied counts only. This function
+    evaluates numeric scores; it does not detect attacks, select thresholds,
+    or establish real-world liveness performance.
     """
     if isinstance(threshold, bool) or not isinstance(threshold, (int, float)):
         raise ValueError("threshold must be a finite number")
@@ -84,4 +90,6 @@ def evaluate_presentation_attack_threshold(
         bona_fide_rejects=bona_fide_rejects,
         apcer=attack_accepts / attack_count,
         bpcer=bona_fide_rejects / bona_fide_count,
+        apcer_interval=wilson_interval(attack_accepts, attack_count),
+        bpcer_interval=wilson_interval(bona_fide_rejects, bona_fide_count),
     )

@@ -88,3 +88,37 @@ def test_rejects_untyped_sample_and_non_boolean_label() -> None:
             ],
             threshold=0.5,
         )
+
+
+def test_reports_wilson_intervals_for_apcer_and_bpcer() -> None:
+    result = evaluate_presentation_attack_threshold(
+        [
+            PresentationAttackSample(is_attack=True, bona_fide_score=0.9),
+            PresentationAttackSample(is_attack=True, bona_fide_score=0.1),
+            PresentationAttackSample(is_attack=False, bona_fide_score=0.8),
+            PresentationAttackSample(is_attack=False, bona_fide_score=0.3),
+        ],
+        threshold=0.5,
+    )
+
+    assert result.apcer_interval.successes == result.attack_accepts == 1
+    assert result.apcer_interval.trials == result.attack_count == 2
+    assert result.bpcer_interval.successes == result.bona_fide_rejects == 1
+    assert result.bpcer_interval.trials == result.bona_fide_count == 2
+    assert result.apcer_interval.lower_bound < result.apcer < result.apcer_interval.upper_bound
+    assert result.bpcer_interval.lower_bound < result.bpcer < result.bpcer_interval.upper_bound
+
+
+def test_zero_observed_attack_accepts_still_reports_nonzero_upper_uncertainty() -> None:
+    result = evaluate_presentation_attack_threshold(
+        [
+            PresentationAttackSample(is_attack=True, bona_fide_score=0.1),
+            PresentationAttackSample(is_attack=True, bona_fide_score=0.2),
+            PresentationAttackSample(is_attack=False, bona_fide_score=0.9),
+        ],
+        threshold=0.5,
+    )
+
+    assert result.apcer == 0
+    assert result.apcer_interval.lower_bound == 0
+    assert result.apcer_interval.upper_bound > 0
