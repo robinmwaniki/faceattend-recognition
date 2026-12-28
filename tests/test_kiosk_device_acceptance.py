@@ -1,8 +1,6 @@
 from pathlib import Path
 
-ACCEPTANCE_RECORD = (
-    Path(__file__).parents[1] / "docs" / "KIOSK_DEVICE_ACCEPTANCE.md"
-)
+ACCEPTANCE_RECORD = Path(__file__).parents[1] / "docs" / "KIOSK_DEVICE_ACCEPTANCE.md"
 
 
 def test_kiosk_acceptance_record_is_preview_only_and_does_not_authorize_biometrics() -> None:
