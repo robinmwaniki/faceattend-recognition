@@ -4,7 +4,8 @@ DOCS = Path(__file__).parents[1] / "docs"
 
 
 def read_protocol(name: str) -> str:
-    return (DOCS / name).read_text(encoding="utf-8")
+    text = (DOCS / name).read_text(encoding="utf-8")
+    return " ".join(text.split())
 
 
 def test_model_evaluation_protocol_requires_exact_artifact_and_written_approval() -> None:
@@ -32,7 +33,7 @@ def test_verification_protocol_prevents_identity_leakage_and_overclaiming() -> N
         "Keep captures and sessions belonging to one identity in the same partition",
         "Lock the final holdout partition",
         "identity-clustered method",
-        "do not interpret them as identity-level uncertainty",
+        "Do not interpret them as identity-level uncertainty",
         "recognition, embedding generation, liveness, capture upload",
     )
     for control in required_controls:
@@ -48,7 +49,7 @@ def test_presentation_attack_protocol_requires_class_specific_results_and_safe_f
         "electronic displays",
         "APCER per tested presentation-attack instrument/class",
         "BPCER for bona fide presentations",
-        "set class-specific acceptance criteria before holdout evaluation",
+        "The risk owner must set class-specific acceptance criteria before holdout evaluation",
         "must fail closed",
         "non-biometric/manual fallback",
         "liveness and recognition remain disabled",
