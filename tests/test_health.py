@@ -13,6 +13,7 @@ from app.main import (
     app,
     correlation_id_context,
     correlation_id_middleware,
+    unexpected_error_handler,
 )
 
 client = TestClient(app)
@@ -100,6 +101,40 @@ def test_structured_log_contains_correlation_context_without_payload_fields() ->
     assert payload["level"] == "INFO"
     assert "password" not in payload
     assert "recognitionAssertion" not in payload
+
+
+def test_unhandled_error_does_not_expose_exception_content(caplog) -> None:
+    sensitive_detail = "biometric-frame-bytes-and-private-token"
+    request = Request(
+        {
+            "type": "http",
+            "asgi": {"version": "3.0"},
+            "http_version": "1.1",
+            "method": "POST",
+            "scheme": "https",
+            "path": "/internal/test",
+            "raw_path": b"/internal/test",
+            "query_string": b"",
+            "headers": [],
+            "server": ("test", 443),
+            "client": ("test", 123),
+        }
+    )
+
+    async def invoke():
+        return await unexpected_error_handler(
+            request,
+            RuntimeError(sensitive_detail),
+        )
+
+    with caplog.at_level(logging.ERROR, logger="faceattend.recognition"):
+        response = asyncio.run(invoke())
+
+    assert response.status_code == 500
+    assert sensitive_detail.encode() not in response.body
+    assert len(caplog.records) == 1
+    assert caplog.records[0].getMessage() == "unhandled_service_error type=RuntimeError"
+    assert sensitive_detail not in caplog.text
 
 
 def test_correlation_context_is_reset_after_request_exception() -> None:
