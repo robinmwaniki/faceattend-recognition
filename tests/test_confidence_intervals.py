@@ -61,3 +61,17 @@ def test_rejects_invalid_or_overflowing_z_score(z_score) -> None:
 def test_rejects_integer_z_score_outside_float_range(z_score) -> None:
     with pytest.raises(ValueError, match="z_score"):
         wilson_interval(1, 5, z_score=z_score)
+
+
+def test_wilson_interval_handles_large_finite_trial_counts() -> None:
+    trials = 10**200
+    result = wilson_interval(trials // 2, trials)
+
+    assert math.isfinite(result.lower_bound)
+    assert math.isfinite(result.upper_bound)
+    assert 0.0 <= result.lower_bound <= 0.5 <= result.upper_bound <= 1.0
+
+
+def test_wilson_interval_rejects_trial_counts_outside_float_range() -> None:
+    with pytest.raises(ValueError, match="trials"):
+        wilson_interval(0, 10**400)

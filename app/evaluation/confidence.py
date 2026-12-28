@@ -49,12 +49,22 @@ def wilson_interval(
     if not isfinite(z_squared):
         raise ValueError("z_score is too large for a finite Wilson calculation")
 
+    try:
+        trial_count = float(trials)
+    except OverflowError as exc:
+        raise ValueError(
+            "trials must be a positive integer within the supported numeric range"
+        ) from exc
+    if not isfinite(trial_count):
+        raise ValueError("trials must be a positive integer within the supported numeric range")
+
     proportion = successes / trials
-    denominator = 1 + z_squared / trials
-    center = (proportion + z_squared / (2 * trials)) / denominator
+    z_squared_per_trial = z_squared / trial_count
+    denominator = 1 + z_squared_per_trial
+    center = (proportion + z_squared_per_trial / 2) / denominator
     margin = (
         z_score
-        * sqrt(proportion * (1 - proportion) / trials + z_squared / (4 * trials * trials))
+        * sqrt(proportion * (1 - proportion) / trial_count + z_squared_per_trial / trial_count / 4)
         / denominator
     )
 
