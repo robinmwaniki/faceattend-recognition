@@ -20,7 +20,7 @@ They are not spoof-resistance evidence and must not be reported as model results
 A real evaluation requires an approved model and licence, governed evaluation
 protocol, representative bona-fide and attack presentations, documented attack
 species (including print and display replay where applicable), sample counts,
-confidence intervals, and target kiosk hardware/browser testing. Report results
+nominal 95% Wilson confidence intervals for APCER and BPCER, and target kiosk hardware/browser testing. The offline metric helper now returns these intervals from the observed aggregate counts. A zero observed APCER or BPCER must not be presented as zero risk: its upper confidence bound remains positive for finite sample sizes. Report results
 by attack category rather than hiding weak categories in an aggregate. Record
 genuine-user rejection and operational fallback behavior.
 
