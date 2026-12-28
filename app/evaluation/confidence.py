@@ -66,10 +66,7 @@ def wilson_interval(
     center = (proportion + z_squared_per_trial / 2) / denominator
     margin = (
         z_score
-        * sqrt(
-            proportion * (1 - proportion) / trial_count
-            + z_squared_per_trial / trial_count / 4
-        )
+        * sqrt(proportion * (1 - proportion) / trial_count + z_squared_per_trial / trial_count / 4)
         / denominator
     )
 
