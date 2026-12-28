@@ -62,10 +62,11 @@ def wilson_interval(
     z_squared_per_trial = z_squared / trial_count
     denominator = 1 + z_squared_per_trial
     center = (proportion + z_squared_per_trial / 2) / denominator
-    margin = (
-        z_score
-        * sqrt(proportion * (1 - proportion) / trial_count + z_squared_per_trial / trial_count / 4)
-        / denominator
+    # Divide before multiplying by the square root: for large but finite
+    # z-scores, the intermediate product can overflow even when the final
+    # Wilson margin is finite.
+    margin = (z_score / denominator) * sqrt(
+        proportion * (1 - proportion) / trial_count + z_squared_per_trial / trial_count / 4
     )
 
     return ProportionConfidenceInterval(
