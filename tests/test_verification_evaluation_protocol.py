@@ -1,8 +1,6 @@
 from pathlib import Path
 
-PROTOCOL_DOCUMENT = (
-    Path(__file__).parents[1] / "docs" / "VERIFICATION_EVALUATION_PROTOCOL.md"
-)
+PROTOCOL_DOCUMENT = Path(__file__).parents[1] / "docs" / "VERIFICATION_EVALUATION_PROTOCOL.md"
 
 
 def test_verification_protocol_requires_identity_disjoint_partitions() -> None:
