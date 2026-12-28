@@ -1,8 +1,6 @@
 from pathlib import Path
 
-MODEL_EVALUATION_DOCUMENT = (
-    Path(__file__).parents[1] / "docs" / "MODEL_EVALUATION.md"
-)
+MODEL_EVALUATION_DOCUMENT = Path(__file__).parents[1] / "docs" / "MODEL_EVALUATION.md"
 
 
 def test_model_approval_document_keeps_recognition_fail_closed() -> None:
