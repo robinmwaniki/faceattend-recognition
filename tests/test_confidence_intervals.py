@@ -75,3 +75,12 @@ def test_wilson_interval_handles_large_finite_trial_counts() -> None:
 def test_wilson_interval_rejects_trial_counts_outside_float_range() -> None:
     with pytest.raises(ValueError, match="trials"):
         wilson_interval(0, 10**400)
+
+
+def test_wilson_interval_avoids_intermediate_overflow_for_large_finite_z_score() -> None:
+    result = wilson_interval(1, 1, z_score=1e154)
+
+    assert math.isfinite(result.lower_bound)
+    assert math.isfinite(result.upper_bound)
+    assert result.lower_bound == pytest.approx(0.5)
+    assert result.upper_bound == 1.0
