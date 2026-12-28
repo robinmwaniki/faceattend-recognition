@@ -171,12 +171,16 @@ def test_correlation_context_is_reset_after_request_exception() -> None:
 
 
 @pytest.mark.parametrize(
-    ("method", "path"),
+    "method",
+    ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD"],
+)
+@pytest.mark.parametrize(
+    "path",
     [
-        ("POST", "/v1/capture"),
-        ("POST", "/v1/recognize"),
-        ("POST", "/v1/embeddings"),
-        ("POST", "/v1/liveness"),
+        "/v1/capture",
+        "/v1/recognize",
+        "/v1/embeddings",
+        "/v1/liveness",
     ],
 )
 def test_biometric_processing_routes_are_not_exposed(method: str, path: str) -> None:
