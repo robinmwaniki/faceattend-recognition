@@ -35,7 +35,7 @@ def test_contract_guide_preserves_authoritative_backend_and_privacy_boundaries()
         "face images",
         "embeddings",
         "similarity/confidence scores",
-        "does not write attendance",
+        "does not call the backend, write attendance",
     )
     for statement in required_boundary_statements:
         assert statement in documentation
