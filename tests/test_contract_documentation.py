@@ -44,9 +44,9 @@ def test_contract_guide_preserves_authoritative_backend_and_privacy_boundaries()
 def test_service_contract_documents_the_actual_correlation_id_format() -> None:
     from app.main import SAFE_CORRELATION_ID
 
-    documentation = (
-        Path(__file__).parents[1] / "docs" / "SERVICE_CONTRACT.md"
-    ).read_text(encoding="utf-8")
+    documentation = (Path(__file__).parents[1] / "docs" / "SERVICE_CONTRACT.md").read_text(
+        encoding="utf-8"
+    )
 
     assert "bounded identifier" in documentation
     assert "letters, digits, dots, underscores, colons and hyphens" in documentation
