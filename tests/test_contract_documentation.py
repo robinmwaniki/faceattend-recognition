@@ -1,6 +1,5 @@
-from pathlib import Path
-
 from app.contracts.attendance_outcome import RecognitionOutcome
+from pathlib import Path
 
 
 CONTRACT_DOCUMENT = Path(__file__).parents[1] / "docs" / "ATTENDANCE_OUTCOME_CONTRACT.md"
