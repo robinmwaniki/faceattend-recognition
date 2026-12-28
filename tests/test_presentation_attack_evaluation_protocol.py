@@ -6,7 +6,7 @@ PROTOCOL_DOCUMENT = (
 
 
 def test_presentation_attack_protocol_requires_pre_registered_test_matrix() -> None:
-    documentation = PROTOCOL_DOCUMENT.read_text(encoding="utf-8")
+    documentation = " ".join(PROTOCOL_DOCUMENT.read_text(encoding="utf-8").split())
 
     assert "**NOT APPROVED" in documentation
     assert "Pre-registered test matrix" in documentation
@@ -16,15 +16,15 @@ def test_presentation_attack_protocol_requires_pre_registered_test_matrix() -> N
 
 
 def test_presentation_attack_protocol_prevents_subject_and_session_leakage() -> None:
-    documentation = PROTOCOL_DOCUMENT.read_text(encoding="utf-8")
+    documentation = " ".join(PROTOCOL_DOCUMENT.read_text(encoding="utf-8").split())
 
     assert "disjoint development" in documentation
     assert "Keep all captures from one subject and session in a single partition" in documentation
-    assert "pre-register the operating point before opening holdout results" in documentation
+    assert "Pre-register the operating point before opening holdout results" in documentation
 
 
 def test_presentation_attack_protocol_requires_class_specific_reporting() -> None:
-    documentation = PROTOCOL_DOCUMENT.read_text(encoding="utf-8")
+    documentation = " ".join(PROTOCOL_DOCUMENT.read_text(encoding="utf-8").split())
 
     assert "APCER per tested presentation-attack instrument/class" in documentation
     assert "BPCER" in documentation
@@ -33,7 +33,7 @@ def test_presentation_attack_protocol_requires_class_specific_reporting() -> Non
 
 
 def test_presentation_attack_protocol_keeps_runtime_disabled_until_approval() -> None:
-    documentation = PROTOCOL_DOCUMENT.read_text(encoding="utf-8")
+    documentation = " ".join(PROTOCOL_DOCUMENT.read_text(encoding="utf-8").split())
 
     assert "no recognition assertion" in documentation
     assert "non-biometric/manual fallback" in documentation
