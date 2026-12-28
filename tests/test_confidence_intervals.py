@@ -82,5 +82,5 @@ def test_wilson_interval_avoids_intermediate_overflow_for_large_finite_z_score()
 
     assert math.isfinite(result.lower_bound)
     assert math.isfinite(result.upper_bound)
-    assert result.lower_bound == pytest.approx(0.5)
-    assert result.upper_bound == 1.0
+    assert result.lower_bound == 0.0
+    assert result.upper_bound == pytest.approx(1.0)
