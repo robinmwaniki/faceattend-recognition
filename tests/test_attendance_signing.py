@@ -95,6 +95,21 @@ def _challenge_token(
     return f"{encoded_header}.{encoded_claims}.{_encode_segment(signature)}"
 
 
+
+def _signed_raw_payload_token(
+    private_key: Ed25519PrivateKey,
+    payload: bytes,
+) -> str:
+    header = json.dumps(
+        {"alg": "EdDSA", "typ": "JWT", "kid": CHALLENGE_KEY_ID},
+        separators=(",", ":"),
+    ).encode("utf-8")
+    encoded_header = _encode_segment(header)
+    encoded_payload = _encode_segment(payload)
+    signing_input = f"{encoded_header}.{encoded_payload}".encode("ascii")
+    signature = private_key.sign(signing_input)
+    return f"{encoded_header}.{encoded_payload}.{_encode_segment(signature)}"
+
 def _outcome(
     challenge: VerifiedAttendanceChallenge,
     *,
@@ -295,3 +310,104 @@ def test_signing_fails_closed_when_keys_or_model_allowlist_are_missing() -> None
     outcome = _outcome(challenge)
     with pytest.raises(SigningConfigurationError):
         sign_recognition_assertion(outcome, challenge, settings=Settings(_env_file=None), now=NOW)
+
+def test_rejects_duplicate_claim_members_even_with_a_valid_signature() -> None:
+    backend_key = Ed25519PrivateKey.generate()
+    recognition_key = Ed25519PrivateKey.generate()
+    settings = _settings(backend_key, recognition_key)
+    challenge = _verified_challenge()
+    valid_token = _challenge_token(
+        backend_key,
+        challenge_id=challenge.challenge_id,
+        employee_reference=challenge.employee_reference,
+        kiosk_id=challenge.kiosk_id,
+    )
+    claims = json.loads(_decode_segment(valid_token.split(".")[1]))
+    raw_claims = json.dumps(claims, separators=(",", ":")).replace(
+        '"iss":', '"iss":"attacker-controlled","iss":', 1
+    ).encode("utf-8")
+    token = _signed_raw_payload_token(backend_key, raw_claims)
+
+    with pytest.raises(ChallengeVerificationError):
+        verify_backend_challenge(
+            token,
+            expected_kiosk_id=challenge.kiosk_id,
+            expected_action="CHECK_IN",
+            settings=settings,
+            now=NOW,
+        )
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        b"[]",
+        b'{"iss":"faceattend-backend","iss":"faceattend-backend"}',
+    ],
+)
+def test_rejects_non_object_or_duplicate_claim_json(payload: bytes) -> None:
+    backend_key = Ed25519PrivateKey.generate()
+    recognition_key = Ed25519PrivateKey.generate()
+    settings = _settings(backend_key, recognition_key)
+    challenge = _verified_challenge()
+    token = _signed_raw_payload_token(backend_key, payload)
+
+    with pytest.raises(ChallengeVerificationError):
+        verify_backend_challenge(
+            token,
+            expected_kiosk_id=challenge.kiosk_id,
+            expected_action="CHECK_IN",
+            settings=settings,
+            now=NOW,
+        )
+
+
+def test_rejects_boolean_and_excessively_future_challenge_timestamps() -> None:
+    backend_key = Ed25519PrivateKey.generate()
+    recognition_key = Ed25519PrivateKey.generate()
+    settings = _settings(backend_key, recognition_key)
+    challenge = _verified_challenge()
+    invalid_tokens = (
+        _challenge_token(
+            backend_key,
+            challenge_id=challenge.challenge_id,
+            employee_reference=challenge.employee_reference,
+            kiosk_id=challenge.kiosk_id,
+            issued_at=True,
+        ),
+        _challenge_token(
+            backend_key,
+            challenge_id=challenge.challenge_id,
+            employee_reference=challenge.employee_reference,
+            kiosk_id=challenge.kiosk_id,
+            issued_at=int(NOW.timestamp()) + 31,
+            expires_at=int(NOW.timestamp()) + 50,
+        ),
+    )
+
+    for token in invalid_tokens:
+        with pytest.raises(ChallengeVerificationError):
+            verify_backend_challenge(
+                token,
+                expected_kiosk_id=challenge.kiosk_id,
+                expected_action="CHECK_IN",
+                settings=settings,
+                now=NOW,
+            )
+
+
+def test_rejects_oversized_compact_challenge_before_decoding() -> None:
+    backend_key = Ed25519PrivateKey.generate()
+    recognition_key = Ed25519PrivateKey.generate()
+    settings = _settings(backend_key, recognition_key)
+    challenge = _verified_challenge()
+
+    with pytest.raises(ChallengeVerificationError):
+        verify_backend_challenge(
+            "a" * 4097,
+            expected_kiosk_id=challenge.kiosk_id,
+            expected_action="CHECK_IN",
+            settings=settings,
+            now=NOW,
+        )
+
