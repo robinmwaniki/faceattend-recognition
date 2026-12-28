@@ -30,4 +30,4 @@ The security helpers in `app/security/attendance_signing.py` verify the backend 
 
 ## Correlation identifiers
 
-The service accepts a canonical UUID in the `X-Correlation-ID` request header and returns the same UUID in the response header. Missing or malformed values are replaced with a server-generated UUID. The identifier is stored on the request context and included in unexpected-error log records; it is diagnostic metadata only and is never an authentication credential.
+The service accepts a bounded identifier containing only ASCII letters, digits, dots, underscores, colons and hyphens, beginning with an ASCII letter or digit, in the `X-Correlation-ID` request header. It returns the accepted identifier unchanged in the response header. Missing, empty, overlong or malformed values are replaced with a server-generated UUID. The identifier is stored in request-scoped context and included in structured application log records; it is diagnostic metadata only and is never an authentication credential.
