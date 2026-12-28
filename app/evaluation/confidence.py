@@ -38,6 +38,10 @@ def wilson_interval(
         raise ValueError("successes must be between zero and trials")
     if isinstance(z_score, bool) or not isinstance(z_score, (int, float)):
         raise ValueError("z_score must be a positive finite number")
+    try:
+        z_score = float(z_score)
+    except OverflowError as exc:
+        raise ValueError("z_score must be a positive finite number") from exc
     if not isfinite(z_score) or z_score <= 0:
         raise ValueError("z_score must be a positive finite number")
 

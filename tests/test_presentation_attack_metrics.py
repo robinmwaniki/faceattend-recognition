@@ -122,3 +122,26 @@ def test_zero_observed_attack_accepts_still_reports_nonzero_upper_uncertainty() 
     assert result.apcer == 0
     assert result.apcer_interval.lower_bound == 0
     assert result.apcer_interval.upper_bound > 0
+
+
+@pytest.mark.parametrize("threshold", [10**400, -(10**400)])
+def test_rejects_integer_threshold_outside_float_range(threshold) -> None:
+    with pytest.raises(ValueError, match="threshold"):
+        evaluate_presentation_attack_threshold(
+            [
+                PresentationAttackSample(is_attack=True, bona_fide_score=0.9),
+                PresentationAttackSample(is_attack=False, bona_fide_score=0.1),
+            ],
+            threshold=threshold,
+        )
+
+
+def test_rejects_integer_score_outside_float_range() -> None:
+    with pytest.raises(ValueError, match="bona_fide_score"):
+        evaluate_presentation_attack_threshold(
+            [
+                PresentationAttackSample(is_attack=True, bona_fide_score=10**400),
+                PresentationAttackSample(is_attack=False, bona_fide_score=0.1),
+            ],
+            threshold=0.5,
+        )

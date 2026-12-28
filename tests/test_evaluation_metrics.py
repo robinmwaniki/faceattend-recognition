@@ -174,3 +174,26 @@ def test_zero_false_accepts_have_nonzero_upper_confidence_bound() -> None:
     assert result.false_accept_rate == 0
     assert result.false_accept_interval.lower_bound == 0
     assert result.false_accept_interval.upper_bound > 0
+
+
+@pytest.mark.parametrize("threshold", [10**400, -(10**400)])
+def test_rejects_integer_threshold_outside_float_range(threshold) -> None:
+    with pytest.raises(ValueError, match="threshold"):
+        evaluate_threshold(
+            [
+                VerificationSample(is_genuine=True, score=0.8),
+                VerificationSample(is_genuine=False, score=0.2),
+            ],
+            threshold=threshold,
+        )
+
+
+def test_rejects_integer_score_outside_float_range() -> None:
+    with pytest.raises(ValueError, match="score"):
+        evaluate_threshold(
+            [
+                VerificationSample(is_genuine=True, score=10**400),
+                VerificationSample(is_genuine=False, score=0.2),
+            ],
+            threshold=0.5,
+        )

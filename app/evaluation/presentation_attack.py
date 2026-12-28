@@ -32,6 +32,17 @@ class PresentationAttackMetrics:
     bpcer_interval: ProportionConfidenceInterval
 
 
+def _finite_float(value: int | float, field: str) -> float:
+    """Convert a numeric input to a finite float without leaking overflow errors."""
+    try:
+        result = float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{field} must be a finite number") from exc
+    if not isfinite(result):
+        raise ValueError(f"{field} must be a finite number")
+    return result
+
+
 def evaluate_presentation_attack_threshold(
     samples: Sequence[PresentationAttackSample], threshold: float
 ) -> PresentationAttackMetrics:
@@ -44,8 +55,7 @@ def evaluate_presentation_attack_threshold(
     """
     if isinstance(threshold, bool) or not isinstance(threshold, (int, float)):
         raise ValueError("threshold must be a finite number")
-    if not isfinite(threshold):
-        raise ValueError("threshold must be a finite number")
+    threshold_value = _finite_float(threshold, "threshold")
     if not samples:
         raise ValueError("at least one attack and one bona-fide sample are required")
 
@@ -60,10 +70,9 @@ def evaluate_presentation_attack_threshold(
         score = sample.bona_fide_score
         if isinstance(score, bool) or not isinstance(score, (int, float)):
             raise ValueError("bona_fide_score must be a finite number")
-        if not isfinite(score):
-            raise ValueError("bona_fide_score must be a finite number")
+        score_value = _finite_float(score, "bona_fide_score")
 
-        accepted_as_bona_fide = score >= threshold
+        accepted_as_bona_fide = score_value >= threshold_value
         if sample.is_attack:
             attack_count += 1
             if accepted_as_bona_fide:
@@ -81,7 +90,7 @@ def evaluate_presentation_attack_threshold(
         raise ValueError("at least one attack and one bona-fide sample are required")
 
     return PresentationAttackMetrics(
-        threshold=float(threshold),
+        threshold=threshold_value,
         attack_count=attack_count,
         bona_fide_count=bona_fide_count,
         attack_accepts=attack_accepts,
