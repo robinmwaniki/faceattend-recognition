@@ -56,9 +56,7 @@ def wilson_interval(
             "trials must be a positive integer within the supported numeric range"
         ) from exc
     if not isfinite(trial_count):
-        raise ValueError(
-            "trials must be a positive integer within the supported numeric range"
-        )
+        raise ValueError("trials must be a positive integer within the supported numeric range")
 
     proportion = successes / trials
     z_squared_per_trial = z_squared / trial_count
