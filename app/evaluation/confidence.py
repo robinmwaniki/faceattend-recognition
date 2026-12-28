@@ -14,7 +14,6 @@ class ProportionConfidenceInterval:
 
     successes: int
     trials: int
-    confidence_level: float
     lower_bound: float
     upper_bound: float
 
@@ -58,7 +57,6 @@ def wilson_interval(
     return ProportionConfidenceInterval(
         successes=successes,
         trials=trials,
-        confidence_level=0.95 if z_score == 1.959963984540054 else float("nan"),
         lower_bound=max(0.0, center - margin),
         upper_bound=min(1.0, center + margin),
     )
