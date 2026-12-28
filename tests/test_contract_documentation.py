@@ -26,7 +26,7 @@ def test_documented_outcome_fields_stay_in_sync_with_runtime_schema() -> None:
 
 
 def test_contract_guide_preserves_authoritative_backend_and_privacy_boundaries() -> None:
-    documentation = CONTRACT_DOCUMENT.read_text(encoding="utf-8")
+    documentation = CONTRACT_DOCUMENT.read_text(encoding="utf-8").replace("**", "")
 
     required_boundary_statements = (
         "not attendance authorization",
